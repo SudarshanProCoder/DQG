@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Question Generator - Home</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="landing-body">
+    <nav class="navbar-landing">
+        <div class="container">
+            <div class="nav-brand">
+                <h2>🎯 Dynamic Question Generator</h2>
+            </div>
+            <div class="nav-menu">
+                <a href="{{ url_for('login') }}" class="btn-nav">Login</a>
+                <a href="{{ url_for('register') }}" class="btn-nav-primary">Register</a>
+                <button class="theme-toggle" id="themeToggle" title="Toggle Theme">
+                    <span class="theme-icon">🌙</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero-section">
+        <div class="hero-content">
+            <h1 class="hero-title animate-fade-in">Dynamic Question Generator</h1>
+            <p class="hero-subtitle animate-fade-in-delay">AI-Powered MCQ Creation & Student Assessment Platform</p>
+            <div class="hero-buttons animate-fade-in-delay-2">
+                <a href="{{ url_for('register') }}" class="btn-hero btn-hero-primary">Get Started</a>
+                <a href="{{ url_for('login') }}" class="btn-hero btn-hero-secondary">Login</a>
+            </div>
+        </div>
+        <div class="hero-image">
+            <div class="floating-card card-1">📊</div>
+            <div class="floating-card card-2">📝</div>
+            <div class="floating-card card-3">🎯</div>
+            <div class="floating-card card-4">✨</div>
+        </div>
+    </section>
+
+    <section class="features-section">
+        <div class="container">
+            <h2 class="section-title">Features</h2>
+            <div class="features-grid">
+                <div class="feature-card glass-card animate-slide-up">
+                    <div class="feature-icon">📤</div>
+                    <h3>Upload Questions</h3>
+                    <p>Upload questions from CSV or PDF files with automatic Bloom's Taxonomy level detection</p>
+                </div>
+                <div class="feature-card glass-card animate-slide-up-delay">
+                    <div class="feature-icon">🎲</div>
+                    <h3>Dynamic Question Sets</h3>
+                    <p>Each student receives different random questions from the question pool</p>
+                </div>
+                <div class="feature-card glass-card animate-slide-up-delay-2">
+                    <div class="feature-icon">📊</div>
+                    <h3>Analytics & Reports</h3>
+                    <p>Comprehensive dashboards with charts and performance analytics</p>
+                </div>
+                <div class="feature-card glass-card animate-slide-up-delay-3">
+                    <div class="feature-icon">👥</div>
+                    <h3>Multi-Student Assignment</h3>
+                    <p>Assign tests to multiple students with individual question sets</p>
+                </div>
+                <div class="feature-card glass-card animate-slide-up-delay-4">
+                    <div class="feature-icon">🎨</div>
+                    <h3>Beautiful UI</h3>
+                    <p>Modern Liquid Glass design with Dark/Light mode support</p>
+                </div>
+                <div class="feature-card glass-card animate-slide-up-delay-5">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Fast & Responsive</h3>
+                    <p>Lightning-fast performance with mobile-friendly responsive design</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Dynamic Question Generator. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
+

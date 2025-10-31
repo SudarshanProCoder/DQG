@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}View Results - Dynamic Question Generator{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="page-header mb-3">
+        <a href="{{ url_for('teacher_dashboard') }}" class="btn-back">← Back to Dashboard</a>
+        <h1 class="h2 mb-1">📊 Test Results</h1>
+        <p class="text-muted">View class performance and detailed scores for a selected test.</p>
+    </div>
+
+    <div class="filter-section glass-card mb-3">
+        <h2 class="h5 mb-2">Select Test</h2>
+        <form method="GET" class="filter-form" style="display:flex; gap:10px; align-items:center;">
+            <select name="test_id" class="test-select" style="flex:1; padding:12px 14px; border-radius:12px; border:1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.15);">
+                <option value="">-- Select a Test --</option>
+                {% for test in tests %}
+                <option value="{{ test.id }}" {% if selected_test_id == test.id %}selected{% endif %}>
+                    {{ test.title }}
+                </option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn-primary">View Results</button>
+        </form>
+    </div>
+
+    {% if results %}
+    <div class="stats-grid mb-3">
+        <div class="stat-card glass-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-info">
+                <h3>{{ results|length }}</h3>
+                <p>Submissions</p>
+            </div>
+        </div>
+        <div class="stat-card glass-card">
+            <div class="stat-icon">🎯</div>
+            <div class="stat-info">
+                <h3>{{ ('%.1f'|format(chart_data.scores|sum / (chart_data.scores|length or 1))) }}%</h3>
+                <p>Average</p>
+            </div>
+        </div>
+        <div class="stat-card glass-card">
+            <div class="stat-icon">🏅</div>
+            <div class="stat-info">
+                <h3>{{ ('%.1f'|format((chart_data.scores|max) if chart_data.scores else 0)) }}%</h3>
+                <p>Highest</p>
+            </div>
+        </div>
+        <div class="stat-card glass-card">
+            <div class="stat-icon">📉</div>
+            <div class="stat-info">
+                <h3>{{ ('%.1f'|format((chart_data.scores|min) if chart_data.scores else 0)) }}%</h3>
+                <p>Lowest</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="charts-grid mb-3">
+        <div class="glass-card chart-container">
+            <h3 class="h5 mb-2">Scores by Student</h3>
+            <canvas id="performanceChart"></canvas>
+        </div>
+        <div class="glass-card chart-container">
+            <h3 class="h5 mb-2">Grade Distribution</h3>
+            <canvas id="gradeChart"></canvas>
+        </div>
+    </div>
+
+    <div class="section glass-card">
+        <h2>Detailed Results</h2>
+        <div class="results-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Score</th>
+                        <th>Percentage</th>
+                        <th>Time Taken</th>
+                        <th>Completed</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for result in results %}
+                    <tr>
+                        <td>{{ result.student.username }}</td>
+                        <td>{{ result.score }}/{{ result.total_questions }}</td>
+                        <td><span class="badge bg-{{ 'success' if result.percentage >= 70 else 'warning' if result.percentage >= 50 else 'danger' }}">{{ "%.1f"|format(result.percentage) }}%</span></td>
+                        <td>{{ result.time_taken }}s</td>
+                        <td>{{ result.completed_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const chartData = {
+            labels: {{ chart_data.labels|tojson }},
+            scores: {{ chart_data.scores|tojson }}
+        };
+    </script>
+    {% endif %}
+</div>
+
+<script>
+{% if results and chart_data %}
+const ctx = document.getElementById('performanceChart');
+new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: chartData.labels,
+        datasets: [{
+            label: 'Percentage Score',
+            data: chartData.scores,
+            backgroundColor: 'rgba(56, 189, 248, 0.6)',
+            borderColor: '#38bdf8',
+            borderWidth: 2
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true,
+                max: 100,
+                ticks: {
+                    callback: function(value) {
+                        return value + '%';
+                    }
+                }
+            }
+        }
+    }
+});
+
+// Grade Distribution chart
+const grades = {A:0, B:0, C:0, D:0, F:0};
+chartData.scores.forEach(s => {
+  if (s >= 90) grades.A++; else if (s >= 80) grades.B++; else if (s >= 70) grades.C++; else if (s >= 60) grades.D++; else grades.F++;
+});
+const gctx = document.getElementById('gradeChart');
+if (gctx) {
+  new Chart(gctx, {
+    type: 'doughnut',
+    data: {
+      labels: Object.keys(grades),
+      datasets: [{
+        data: Object.values(grades),
+        backgroundColor: ['#22c55e','#84cc16','#eab308','#f97316','#ef4444'],
+        borderWidth: 2,
+        borderColor: 'rgba(255,255,255,0.8)'
+      }]
+    },
+    options: { responsive: true, cutout: '55%', plugins: { legend: { position:'bottom' } } }
+  });
+}
+{% endif %}
+</script>
+{% endblock %}
+

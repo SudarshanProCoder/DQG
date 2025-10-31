@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard - Dynamic Question Generator{% endblock %}
+
+{% block content %}
+<div class="dashboard-container animate-fade-in">
+    <div class="dashboard-header mb-3">
+        <h1>👨‍🎓 Student Dashboard</h1>
+        <p>Welcome, {{ session.username }}! Here’s your learning overview.</p>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="stats-grid mb-4">
+        <div class="stat-card glass-card">
+            <div class="stat-icon">📌</div>
+            <div class="stat-info">
+                <h3>{{ kpi_total_assigned }}</h3>
+                <p>Assigned Tests</p>
+            </div>
+        </div>
+        <div class="stat-card glass-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-info">
+                <h3>{{ kpi_total_completed }}</h3>
+                <p>Completed Tests</p>
+            </div>
+        </div>
+        <div class="stat-card glass-card">
+            <div class="stat-icon">🎯</div>
+            <div class="stat-info">
+                <h3>{{ '%.1f'|format(kpi_avg_score) }}%</h3>
+                <p>Average Score</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-grid mb-4">
+        <div class="glass-card chart-container chart-wide">
+            <h3 class="h5 mb-2">Performance (Last 7 Days)</h3>
+            <canvas id="studentPerfChart"></canvas>
+        </div>
+        <div class="glass-card chart-container">
+            <h3 class="h5 mb-2">Topics Practiced</h3>
+            <canvas id="studentTopicChart"></canvas>
+        </div>
+    </div>
+
+    {% if results %}
+    <div class="section glass-card">
+        <h2>📊 Completed Tests</h2>
+        <div class="results-grid">
+            {% for result in results %}
+            <div class="result-card glass-card">
+                <h3>{{ result.test.title }}</h3>
+                <div class="score-circle">
+                    <strong>{{ "%.1f"|format(result.percentage) }}%</strong>
+                </div>
+                <div class="result-details">
+                    <p>Score: {{ result.score }}/{{ result.total_questions }}</p>
+                    <p>Time: {{ result.time_taken }}s</p>
+                    <p>Date: {{ result.completed_at.strftime('%Y-%m-%d') }}</p>
+                </div>
+                <a href="{{ url_for('view_result', result_id=result.id) }}" class="btn-secondary">View Details</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Line chart - performance
+{% if chart_line_labels %}
+const perfCtx = document.getElementById('studentPerfChart').getContext('2d');
+new Chart(perfCtx, {
+  type: 'line',
+  data: {
+    labels: {{ chart_line_labels|tojson }},
+    datasets: [{
+      label: 'Average %',
+      data: {{ chart_line_scores|tojson }},
+      borderColor: '#38bdf8',
+      backgroundColor: 'rgba(56,189,248,0.15)',
+      borderWidth: 3,
+      fill: true,
+      tension: 0.35,
+      pointRadius: 4
+    }]
+  },
+  options: { responsive: true, maintainAspectRatio: true, scales: { y: { beginAtZero: true, max: 100 } } }
+});
+{% endif %}
+
+// Bar chart - topics
+{% if chart_topic_labels %}
+const topicCtx = document.getElementById('studentTopicChart').getContext('2d');
+new Chart(topicCtx, {
+  type: 'bar',
+  data: {
+    labels: {{ chart_topic_labels|tojson }},
+    datasets: [{
+      label: 'Count',
+      data: {{ chart_topic_values|tojson }},
+      backgroundColor: '#60a5fa'
+    }]
+  },
+  options: { responsive: true, maintainAspectRatio: true, plugins:{ legend: { display:false } } }
+});
+{% endif %}
+</script>
+{% endblock %}
+

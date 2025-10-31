@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Dynamic Question Generator</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap-custom.css') }}">
+</head>
+<body class="auth-body">
+    <div class="container d-flex align-items-center justify-content-center min-vh-100">
+        <div class="col-12 col-md-8 col-lg-6 col-xl-5">
+            <div class="auth-card glass-card animate-fade-in">
+                <div class="auth-header text-center mb-4">
+                    <h1 class="h2 fw-bold mb-2">🎯 Dynamic Question Generator</h1>
+                    <p class="text-muted">Welcome Back! Please login to continue.</p>
+                </div>
+
+                <div class="alert-container mb-3">
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+                </div>
+
+                <form method="POST" class="auth-form">
+                    <div class="mb-3">
+                        <label for="username" class="form-label fw-semibold">Username</label>
+                        <input type="text" class="form-control form-control-lg" id="username" name="username" 
+                               placeholder="Enter your username" required autofocus>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="password" class="form-label fw-semibold">Password</label>
+                        <input type="password" class="form-control form-control-lg" id="password" name="password" 
+                               placeholder="Enter your password" required>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg fw-semibold">Login</button>
+                    </div>
+
+                    <div class="auth-footer text-center mt-4">
+                        <p class="mb-0">
+                            Don't have an account? <a href="{{ url_for('register') }}" class="text-decoration-none">Register here</a>
+                        </p>
+                    </div>
+
+                    <div class="demo-credentials text-center mt-4 p-3 rounded bg-light">
+                        <p class="mb-1"><strong>Demo Credentials:</strong></p>
+                        <p class="mb-0">Teacher: admin / admin123</p>
+                    </div>
+                </form>
+
+                <div class="text-center mt-3">
+                    <button class="theme-toggle btn btn-sm" id="themeToggle" title="Toggle Theme">
+                        <span class="theme-icon">🌙</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Test Results - Dynamic Question Generator{% endblock %}
+
+{% block content %}
+<div class="results-container">
+    <div class="results-header glass-card">
+        <a href="{{ url_for('student_dashboard') }}" class="btn-back">← Back to Dashboard</a>
+        <h1>📊 Test Results</h1>
+        <div class="result-summary">
+            <div class="score-circle-large">
+                <strong>{{ "%.1f"|format(result.percentage) }}%</strong>
+                <span>Score</span>
+            </div>
+            <div class="result-stats">
+                <p><strong>Score:</strong> {{ result.score }}/{{ result.total_questions }}</p>
+                <p><strong>Time Taken:</strong> {{ result.time_taken }}s</p>
+                <p><strong>Completed:</strong> {{ result.completed_at.strftime('%Y-%m-%d %H:%M') }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="section glass-card">
+        <h2>📝 Detailed Answers</h2>
+        <div class="answers-list">
+            {% for answer in answers %}
+            <div class="answer-item {% if answer.is_correct %}correct{% else %}incorrect{% endif %}">
+                <div class="answer-header">
+                    <h3>Question {{ loop.index }}</h3>
+                    <span class="status-badge {% if answer.is_correct %}correct-badge{% else %}incorrect-badge{% endif %}">
+                        {% if answer.is_correct %}✓ Correct{% else %}✗ Incorrect{% endif %}
+                    </span>
+                </div>
+                <p class="question-text">{{ answer.question.question_text }}</p>
+                <div class="answer-options">
+                    <p class="option {% if answer.question.correct_answer == 'A' %}correct-option{% endif %}">
+                        A: {{ answer.question.option_a }}
+                        {% if answer.question.correct_answer == 'A' %}<span class="correct-mark">✓</span>{% endif %}
+                    </p>
+                    <p class="option {% if answer.question.correct_answer == 'B' %}correct-option{% endif %}">
+                        B: {{ answer.question.option_b }}
+                        {% if answer.question.correct_answer == 'B' %}<span class="correct-mark">✓</span>{% endif %}
+                    </p>
+                    <p class="option {% if answer.question.correct_answer == 'C' %}correct-option{% endif %}">
+                        C: {{ answer.question.option_c }}
+                        {% if answer.question.correct_answer == 'C' %}<span class="correct-mark">✓</span>{% endif %}
+                    </p>
+                    <p class="option {% if answer.question.correct_answer == 'D' %}correct-option{% endif %}">
+                        D: {{ answer.question.option_d }}
+                        {% if answer.question.correct_answer == 'D' %}<span class="correct-mark">✓</span>{% endif %}
+                    </p>
+                </div>
+                <p class="student-answer">Your Answer: <strong>{{ answer.student_answer or 'Not answered' }}</strong></p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

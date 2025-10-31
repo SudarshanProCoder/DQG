@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Assign Test - Dynamic Question Generator{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="page-header">
+        <a href="{{ url_for('teacher_dashboard') }}" class="btn-back">← Back to Dashboard</a>
+        <h1>📋 Assign Test: {{ test.title }}</h1>
+    </div>
+
+    <div class="info-section glass-card">
+        <h3 class="h5">Test Information</h3>
+        <p><strong>Description:</strong> {{ test.description or 'No description' }}</p>
+        <p><strong>Pool Size:</strong> {{ test.test_questions|length }}</p>
+        <p><strong>Per Student:</strong> {{ test.num_questions or 10 }} questions (randomized)</p>
+        <p><strong>Created:</strong> {{ test.created_at.strftime('%Y-%m-%d') }}</p>
+    </div>
+
+    <div class="assign-section glass-card">
+        <h2>Select Students</h2>
+        <p>Choose students to assign this test. Each student will receive different questions.</p>
+
+        <form method="POST" class="assign-form">
+            <div class="d-flex" style="gap:12px; align-items:center; margin-bottom:12px;">
+                <input type="number" name="num_questions" min="1" value="{{ test.num_questions or 10 }}" class="form-control" style="width:140px; padding:10px 12px; border-radius:12px; border:1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.15);" placeholder="Per student">
+                <input type="text" id="studentSearch" placeholder="Search students..." class="form-control" style="flex:1; padding:10px 12px; border-radius:12px; border:1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.15);">
+                <button type="button" id="selectAll" class="btn-small btn-secondary">Select All</button>
+                <button type="button" id="clearAll" class="btn-small btn-secondary">Clear</button>
+            </div>
+            <div class="students-grid">
+                {% for student in students %}
+                <div class="student-card">
+                    <input type="checkbox" 
+                           id="student_{{ student.id }}" 
+                           name="student_ids" 
+                           value="{{ student.id }}"
+                           {% if student.id in assigned_student_ids %}checked{% endif %}>
+                    <label for="student_{{ student.id }}">
+                        <strong>{{ student.username }}</strong>
+                        <span>{{ student.email }}</span>
+                    </label>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if students %}
+            <button type="submit" class="btn-primary btn-large">Assign Test</button>
+            {% else %}
+            <p class="empty-state">No students registered yet.</p>
+            {% endif %}
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Simple search and selection helpers
+const search = document.getElementById('studentSearch');
+if (search) {
+  search.addEventListener('input', function() {
+    const q = this.value.toLowerCase();
+    document.querySelectorAll('.student-card').forEach(card => {
+      const label = card.querySelector('label');
+      const text = label ? label.textContent.toLowerCase() : '';
+      card.style.display = text.includes(q) ? '' : 'none';
+    });
+  });
+}
+const selectAll = document.getElementById('selectAll');
+const clearAll = document.getElementById('clearAll');
+if (selectAll) selectAll.addEventListener('click', () => {
+  document.querySelectorAll('.student-card input[type="checkbox"]').forEach(cb => cb.checked = true);
+});
+if (clearAll) clearAll.addEventListener('click', () => {
+  document.querySelectorAll('.student-card input[type="checkbox"]').forEach(cb => cb.checked = false);
+});
+</script>
+{% endblock %}
+

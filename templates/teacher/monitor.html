@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Monitor Tests - Dynamic Question Generator{% endblock %}
+
+{% block content %}
+<div class="dashboard-container animate-fade-in">
+    <div class="page-header mb-3">
+        <a href="{{ url_for('teacher_dashboard') }}" class="btn-back">← Back to Dashboard</a>
+        <h1 class="h2 mb-1">📡 Monitor Tests</h1>
+        <p class="text-muted">Track student progress per test. Live updates every 10s.</p>
+    </div>
+
+    <div class="glass-card mb-3">
+        <form method="get" class="form-grid">
+            <div class="form-group">
+                <label for="test_id">Select Test</label>
+                <select id="test_id" name="test_id">
+                    <option value="">All Tests</option>
+                    {% for t in tests %}
+                    <option value="{{ t.id }}" {% if selected_test_id==t.id %}selected{% endif %}>{{ t.title }}</option>
+                    {% endfor %}
+                </select>
+                <small class="helper-text">Choose a test to filter the monitoring view.</small>
+            </div>
+            <div class="form-group" style="align-self: end;">
+                <button class="btn-primary">Apply</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="charts-grid">
+        <div class="glass-card">
+            <h3 class="h5 mb-2">⏳ Not Started</h3>
+            <div id="listNotStarted" class="results-table"></div>
+        </div>
+        <div class="glass-card">
+            <h3 class="h5 mb-2">🚧 In Progress</h3>
+            <div id="listInProgress" class="results-table"></div>
+        </div>
+        <div class="glass-card">
+            <h3 class="h5 mb-2">✅ Completed</h3>
+            <div id="listCompleted" class="results-table"></div>
+        </div>
+    </div>
+
+    <div class="glass-card mt-4">
+        <h3 class="h5 mb-3">🏆 Leaderboard (Top 10)</h3>
+        <div id="leaderboard" class="results-table"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+    const testId = new URLSearchParams(window.location.search).get('test_id') || '';
+    const url = (id) => `/teacher/monitor_data${id ? ('?test_id=' + encodeURIComponent(id)) : ''}`;
+
+    function renderList(el, items, cols) {
+        const container = document.getElementById(el);
+        if (!container) return;
+        if (!items || !items.length) {
+            container.innerHTML = '<p class="text-muted">No records.</p>';
+            return;
+        }
+        let html = '<table class="table"><thead><tr>';
+        cols.forEach(c => { html += `<th>${c.title}</th>`; });
+        html += '</tr></thead><tbody>';
+        items.forEach((it, idx) => {
+            html += '<tr>';
+            cols.forEach(c => { html += `<td>${c.render ? c.render(it, idx) : (it[c.key] ?? '')}</td>`; });
+            html += '</tr>';
+        });
+        html += '</tbody></table>';
+        container.innerHTML = html;
+    }
+
+    async function refresh() {
+        try {
+            const res = await fetch(url(testId), { cache: 'no-store' });
+            const data = await res.json();
+            const s = data.status || { not_started: [], in_progress: [], completed: [] };
+            renderList('listNotStarted', s.not_started, [
+                { title: '#', render: (_it, i) => i+1 },
+                { title: 'Student', key: 'student' },
+                { title: 'Email', key: 'email' },
+                { title: 'Due', key: 'due_date' },
+            ]);
+            renderList('listInProgress', s.in_progress, [
+                { title: '#', render: (_it, i) => i+1 },
+                { title: 'Student', key: 'student' },
+                { title: 'Email', key: 'email' },
+                { title: 'Due', key: 'due_date' },
+            ]);
+            renderList('listCompleted', s.completed, [
+                { title: '#', render: (_it, i) => i+1 },
+                { title: 'Student', key: 'student' },
+                { title: 'Email', key: 'email' },
+                { title: 'Score %', key: 'score' },
+            ]);
+            renderList('leaderboard', data.leaderboard || [], [
+                { title: '#', render: (_it, i) => i+1 },
+                { title: 'Student', key: 'student' },
+                { title: 'Email', key: 'email' },
+                { title: 'Avg %', key: 'avg' },
+                { title: 'Attempts', key: 'attempts' },
+            ]);
+        } catch (e) {
+            // silent
+        }
+    }
+
+    refresh();
+    setInterval(refresh, 10000);
+})();
+</script>
+{% endblock %}

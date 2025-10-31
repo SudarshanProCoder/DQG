@@ -1,0 +1,26 @@
+Question,Option A,Option B,Option C,Option D,Answer,BL Level
+What is supervised learning?,Learning with labeled data,Learning without labels,Learning from rewards,Learning by trial and error,A,Remember
+Which algorithm is used for classification?,Linear Regression,KNN,Decision Tree,SVM,C,Remember
+What is overfitting in ML?,Model performs poorly on training data,Model performs well on unseen data,Model performs well on training data but poorly on test data,Model performs well on training and test data,C,Understand
+Which technique reduces dimensionality?,PCA,LDA,t-SNE,ICA,A,Understand
+What is gradient descent used for?,Minimizing loss function,Creating features,Predicting outcomes,Scaling features,A,Apply
+Which metric is used for regression?,Mean Squared Error,Accuracy,Precision,F1 Score,A,Apply
+Which is an unsupervised learning algorithm?,K-Means,Linear Regression,PCA,Decision Tree,A,Remember
+What does 'epoch' mean in neural networks?,A single pass through the dataset,Time taken to train,Number of layers in network,Number of neurons updated,A,Understand
+What is regularization in ML?,Adding penalty to reduce complexity,Selecting features only,Reducing training data,Adding more layers,A,Apply
+Which activation function is commonly used?,Sigmoid,ReLU,Tanh,Softmax,B,Apply
+What is a confusion matrix?,Matrix showing prediction vs actual,Matrix of weights,Matrix showing only errors,Confusion chart,A,Understand
+Which is a tree-based algorithm?,Random Forest,SVM,Naive Bayes,AdaBoost,A,Remember
+What is cross-validation?,Technique to prevent data leakage,Splitting data into training/testing,Training multiple models and averaging,Cross entropy,C,Apply
+What does PCA stand for?,Principal Component Analysis,Partial Component Analysis,Principal Component Algorithm,Primary Component Analysis,A,Remember
+Which algorithm uses kernels?,SVM,Random Forest,K-Means,Decision Tree,A,Apply
+What is reinforcement learning?,Learning from rewards and punishments,Learning from examples only,Learning from data patterns,Learning without feedback,A,Understand
+Which method prevents overfitting in trees?,Pruning,Boosting,Bagging,Feature selection,A,Apply
+Which algorithm is used for clustering?,Decision Tree,KNN,Hierarchical Clustering,DBSCAN,D,Remember
+What is the purpose of a learning rate?,Step size for gradient descent,Number of neurons,Adjusting weights,Choosing activation function,A,Understand
+Which evaluation metric is used for classification?,Accuracy,Mean Squared Error,Recall,Log Loss,A,Apply
+What is feature scaling?,Normalizing features,Scaling weights,Encoding categorical variables,Reducing learning rate,A,Understand
+Which optimizer is commonly used in deep learning?,Adam,SGD,RMSProp,Momentum,A,Apply
+What is a hyperparameter?,Model configuration parameter,Learning rate,Model output,Training data size,A,Understand
+Which loss function is used for classification?,Cross-entropy,MSE,Hinge Loss,Mean Absolute Error,A,Apply
+What is a perceptron?,Basic neural unit,Activation function,Single-layer classifier,Neural network unit,A,Remember

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Assignments - Dynamic Question Generator{% endblock %}
+
+{% block content %}
+<div class="dashboard-container animate-fade-in">
+    <div class="page-header mb-3">
+        <a href="{{ url_for('teacher_dashboard') }}" class="btn-back">← Back to Dashboard</a>
+        <h1 class="h2 mb-1">📌 Assignments</h1>
+        <p class="text-muted">Select a test to assign to students. Each student receives a randomized subset of questions.</p>
+    </div>
+
+    {% if tests %}
+    <div class="assignments-grid-3">
+        {% for t in tests %}
+        <div class="assignment-card-enhanced glass-card">
+            <div class="card-header-section mb-3">
+                <h3 class="h5 mb-2">{{ t.title }}</h3>
+                <p class="text-muted mb-0 small">{{ t.description or 'No description provided' }}</p>
+            </div>
+            
+            <div class="card-stats-section mb-3">
+                <div class="stat-row">
+                    <div class="stat-item">
+                        <div class="stat-label">Question Pool</div>
+                        <div class="stat-value">{{ t.test_questions|length }}</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Assigned To</div>
+                        <div class="stat-value">{{ assigned_counts[t.id] }} students</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Per Student</div>
+                        <div class="stat-value">{{ t.num_questions or 10 }} questions</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card-footer-section">
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('assign_test', test_id=t.id) }}" class="btn-primary btn-small flex-1">📤 Assign</a>
+                    <a href="{{ url_for('view_results', test_id=t.id) }}" class="btn-secondary btn-small flex-1">📊 Results</a>
+                </div>
+                <small class="text-muted d-block mt-2 text-center">{{ t.created_at.strftime('%b %d, %Y') }}</small>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="glass-card">
+        <p class="text-muted">No tests created yet. Create a test first.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+

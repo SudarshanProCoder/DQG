@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Dynamic Question Generator{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap-custom.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <h2>🎯 Dynamic Question Generator</h2>
+            </div>
+            <div class="nav-menu">
+                {% if session.username %}
+                    <span class="nav-user">Welcome, {{ session.username }}</span>
+                    <a href="{{ url_for('logout') }}" class="btn-logout">Logout</a>
+                {% else %}
+                    <a class="btn-logout" href="{{ url_for('login') }}">Login</a>
+                    <a class="btn-logout" href="{{ url_for('register') }}">Register</a>
+                {% endif %}
+                <button class="theme-toggle" id="themeToggle" title="Toggle Theme">
+                    <span class="theme-icon">🌙</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="flash-messages">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash flash-{{ category }}">
+                        <span>{{ message }}</span>
+                        <button class="flash-close" onclick="this.parentElement.remove()">&times;</button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <div class="app-layout">
+        {% if session.username %}
+        <aside class="sidebar-left" id="sidebarLeft">
+            <div class="sidebar-section">
+                <div class="sidebar-title">Navigation</div>
+                {% if session.role == 'teacher' %}
+                <a class="nav-link" href="{{ url_for('teacher_dashboard') }}">🏠 Dashboard</a>
+                <a class="nav-link" href="{{ url_for('upload_questions') }}">📤 Upload Questions</a>
+                <a class="nav-link" href="{{ url_for('create_test') }}">📝 Create Test</a>
+                <a class="nav-link" href="{{ url_for('teacher_assignments') }}">📌 Assignments</a>
+                <a class="nav-link" href="{{ url_for('dynamic_generator') }}">🧠 Dynamic Generator</a>
+                <a class="nav-link" href="{{ url_for('teacher_monitor') }}">📡 Monitor Tests</a>
+                <a class="nav-link" href="{{ url_for('teacher_students') }}">👥 Students</a>
+                <a class="nav-link" href="{{ url_for('view_results') }}">📊 Results</a>
+                {% elif session.role == 'student' %}
+                <a class="nav-link" href="{{ url_for('student_dashboard') }}">🏠 Dashboard</a>
+                <a class="nav-link" href="{{ url_for('student_assignments') }}">📝 Assignments</a>
+                <a class="nav-link" href="{{ url_for('student_ai_assistant') }}">🤝 AI Assistant</a>
+                <a class="nav-link" href="{{ url_for('student_ai_chat') }}">💬 AI Chat</a>
+                <a class="nav-link" href="{{ url_for('student_revision') }}">🧠 Revision</a>
+                {% endif %}
+            </div>
+        </aside>
+        {% endif %}
+
+        <main class="content-area container">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
+

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}My Assignments - Dynamic Question Generator{% endblock %}
+
+{% block content %}
+<div class="dashboard-container animate-fade-in">
+    <div class="page-header mb-3">
+        <a href="{{ url_for('student_dashboard') }}" class="btn-back">← Back to Dashboard</a>
+        <h1 class="h2 mb-1">📝 My Assignments</h1>
+        <p class="text-muted">All your pending tests in one place.</p>
+    </div>
+
+    {% if assignments %}
+    <div class="assignments-grid">
+        {% for assignment in assignments %}
+        <div class="assignment-card glass-card">
+            <h3 class="h5">{{ assignment.test.title }}</h3>
+            <p class="text-muted">{{ assignment.test.description or 'No description' }}</p>
+            <div class="assignment-info">
+                <span>Questions: {{ assignment.test.test_questions|length }}</span>
+                <span>Due: {{ assignment.due_date.strftime('%Y-%m-%d') if assignment.due_date else 'No due date' }}</span>
+            </div>
+            <a href="{{ url_for('take_test', assignment_id=assignment.id) }}" class="btn-primary btn-small" style="margin-top:10px;">Take Test</a>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="glass-card">
+        <p class="text-muted">No assignments pending.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Create Test - Dynamic Question Generator{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="page-header mb-4">
+        <a href="{{ url_for('teacher_dashboard') }}" class="btn-back">← Back to Dashboard</a>
+        <h1 class="h2 mb-2">➕ Create New Test</h1>
+        <p class="text-muted">Set test details and optionally filter which questions go into the pool.</p>
+    </div>
+
+    <div class="form-section glass-card">
+        <h2 class="h4 mb-3">Test Information</h2>
+        <form method="POST" class="create-test-form">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="title">Test Title</label>
+                    <input type="text" id="title" name="title" required placeholder="e.g., Data Structures Quiz 1">
+                    <small class="helper-text">A clear, concise name students will recognize.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="num_questions">Number of Questions</label>
+                    <input type="number" id="num_questions" name="num_questions" value="10" min="1" required>
+                    <small class="helper-text">How many questions each student will get.</small>
+                </div>
+
+                <div class="form-group form-group-full">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description" rows="3" placeholder="Add a short summary or instructions for this test"></textarea>
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <h3 class="h5 mb-2">Question Filters <span class="badge-soft">Optional</span></h3>
+            <p class="text-muted mb-3">Choose which questions go into the pool. If left as "All", we will include every question you’ve uploaded.</p>
+
+            <div class="form-grid form-grid-3">
+                <div class="form-group">
+                    <label for="bl_level">Bloom's Taxonomy Level</label>
+                    <select id="bl_level" name="bl_level">
+                        <option value="All">All Levels</option>
+                        {% if available_bl_levels %}
+                            {% for bl in available_bl_levels %}
+                            <option value="{{ bl }}">{{ bl }}</option>
+                            {% endfor %}
+                        {% else %}
+                            <option value="Remember">Remember</option>
+                            <option value="Understand">Understand</option>
+                            <option value="Apply">Apply</option>
+                            <option value="Analyze">Analyze</option>
+                            <option value="Evaluate">Evaluate</option>
+                            <option value="Create">Create</option>
+                        {% endif %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="difficulty">Difficulty</label>
+                    <select id="difficulty" name="difficulty">
+                        <option value="All">All Difficulties</option>
+                        {% if available_difficulties %}
+                            {% for diff in available_difficulties %}
+                            <option value="{{ diff }}">{{ diff }}</option>
+                            {% endfor %}
+                        {% else %}
+                            <option value="Easy">Easy</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Hard">Hard</option>
+                        {% endif %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="topic">📁 Question Folder/Topic</label>
+                    <select id="topic" name="topic">
+                        <option value="All">All Topics/Folders</option>
+                        {% if available_topics %}
+                            {% for topic in available_topics %}
+                            <option value="{{ topic }}">
+                                {% if '/' in topic %}
+                                    └─ {{ topic.split('/')[-1] }} ({{ topic }})
+                                {% else %}
+                                    {{ topic }}
+                                {% endif %}
+                            </option>
+                            {% endfor %}
+                        {% else %}
+                            <option disabled>No folders available. Upload questions first.</option>
+                        {% endif %}
+                    </select>
+                    <small class="helper-text">Select the folder/topic from your uploaded questions.</small>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-primary btn-large w-100">Create Test</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

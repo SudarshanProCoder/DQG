@@ -1,0 +1,26 @@
+Question,Option A,Option B,Option C,Option D,Answer,BL Level
+What is the time complexity of binary search?,O(log n),O(n),O(n log n),O(n^2),A,Remember
+Which data structure uses FIFO principle?,Queue,Stack,Deque,Linked List,A,Remember
+What is the space complexity of a linked list?,O(n),O(1),O(log n),O(n^2),A,Understand
+Which traversal is used in DFS?,Preorder,Inorder,Postorder,Level-order,C,Understand
+What is a stack used for?,Undo operations,Redo operations,Memory allocation,Data storage,A,Apply
+Which algorithm is used for shortest path in graphs?,Dijkstra,Prim,Bellman-Ford,Floyd-Warshall,A,Apply
+What is the time complexity of bubble sort?,O(n^2),O(n log n),O(log n),O(n^3),A,Remember
+Which data structure is used in recursion?,Stack,Queue,Graph,Tree,A,Understand
+What is a priority queue?,Queue with priorities,Heap,Set,Priority stack,A,Apply
+Which algorithm is used for finding MST?,Kruskal,Dijkstra,Prim,DFS,A,Remember
+What is a hash table used for?,Key-value mapping,Tree structure,Queue,Graph edges,A,Understand
+Which data structure is best for LRU cache?,Linked list,Stack,Deque,Queue,C,Apply
+What is the time complexity of inserting in AVL tree?,O(log n),O(n),O(1),O(n log n),A,Apply
+Which algorithm sorts in-place?,Selection sort,Heap sort,Quick sort,Merge sort,C,Apply
+What is the difference between queue and deque?,Queue allows deletion from both ends,Queue allows insertion at front only,Deque allows insertion/deletion from both ends,Stack allows insertion/deletion from both ends,D,Understand
+Which data structure is used in BFS?,Queue,Stack,Graph,Stack,B,Understand
+What is dynamic programming?,Solving problems using subproblems,Recursion technique,Optimizing recursive solutions,Dynamic memory allocation,A,Apply
+Which sorting algorithm is stable?,Merge sort,Heap sort,Quick sort,Heap sort,A,Apply
+What is a graph adjacency list?,Array of adjacency nodes,Matrix representation,List of nodes connected to vertex,Set of all vertices,A,Remember
+Which algorithm uses divide and conquer?,Quick sort,Merge sort,Heap sort,Binary search,A,Apply
+What is tail recursion?,Recursion where function calls itself at end,Recursion where function calls itself at start,Recursion without return,Recursion with loop,A,Understand
+Which data structure is used for expression evaluation?,Stack,Queue,Array,Heap,A,Apply
+What is the time complexity of quicksort worst case?,O(n^2),O(n log n),O(n log n),O(log n),B,Understand
+Which algorithm detects cycle in a graph?,DFS,BFS,Floyd-Warshall,Topological sort,A,Apply
+What is a doubly linked list?,Linked list with prev and next pointers,Linked list with only next pointer,Doubly linked list with prev pointer,Circular linked list,D,Remember

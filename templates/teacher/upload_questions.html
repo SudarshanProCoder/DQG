@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Questions - Dynamic Question Generator{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="page-header mb-4">
+        <a href="{{ url_for('teacher_dashboard') }}" class="btn-back">← Back to Dashboard</a>
+        <h1 class="h2 mb-2">📤 Upload Questions</h1>
+    </div>
+
+    <div class="upload-section glass-card mb-4">
+        <h2 class="h3 mb-3">Upload Question File</h2>
+        <p class="text-muted mb-3">Upload CSV file with questions. Format: Question, Option A, Option B, Option C, Option D, Answer, BL Level</p>
+        
+        <form method="POST" enctype="multipart/form-data" class="upload-form">
+            <div class="mb-3">
+                <label for="folder_name" class="form-label fw-semibold">Folder/Category Name</label>
+                <input type="text" class="form-control form-control-lg" id="folder_name" name="folder_name" placeholder="e.g., Data Structures, Algorithms, Machine Learning" required>
+                <small class="text-muted">Questions will be organized under this folder name. If the folder exists, a subfolder will be created.</small>
+            </div>
+            
+            <div class="mb-3">
+                <label for="file" class="form-label fw-semibold">Choose CSV File</label>
+                <input type="file" class="form-control form-control-lg" id="file" name="file" accept=".csv" required>
+                <small class="text-muted">Accepted formats: CSV (Max 16MB)</small>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg w-100">Upload Questions</button>
+        </form>
+    </div>
+
+    {% if questions %}
+    <div class="section glass-card">
+        <h2 class="h3 mb-4">Your Questions ({{ questions|length }})</h2>
+        <div class="questions-scroll">
+        
+        {# Group questions by topic/category #}
+        {% set categories = {} %}
+        {% for question in questions %}
+            {% set category = question.topic or question.bl_level or 'General' %}
+            {% if category not in categories %}
+                {% set _ = categories.update({category: []}) %}
+            {% endif %}
+            {% set _ = categories[category].append(question) %}
+        {% endfor %}
+
+        <div class="accordion" id="questionAccordion">
+            {% for category, cat_questions in categories.items() %}
+            <div class="accordion-item mb-2">
+                <h2 class="accordion-header">
+                    <button class="accordion-button {% if not loop.first %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" 
+                            data-bs-target="#collapse{{ loop.index }}" aria-expanded="{% if loop.first %}true{% else %}false{% endif %}">
+                        <span class="fw-bold me-2">📁 {{ category }}</span>
+                        <span class="badge bg-primary ms-2">{{ cat_questions|length }} questions</span>
+                    </button>
+                </h2>
+                <div id="collapse{{ loop.index }}" class="accordion-collapse collapse {% if loop.first %}show{% endif %}" 
+                     data-bs-parent="#questionAccordion">
+                    <div class="accordion-body">
+                        <div class="question-list">
+                            {% for question in cat_questions %}
+                            <div class="question-item glass-card mb-3 p-3">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h4 class="h5 mb-0">Q{{ question.id }}: {{ question.question_text }}</h4>
+                                    <div class="question-badges">
+                                        <span class="badge bg-info">{{ question.bl_level }}</span>
+                                        <span class="badge bg-warning text-dark">{{ question.difficulty or 'Medium' }}</span>
+                                        <span class="badge bg-secondary">{{ question.topic or 'General' }}</span>
+                                    </div>
+                                </div>
+                                <div class="question-options">
+                                    <p class="mb-1"><strong>A:</strong> {{ question.option_a }}</p>
+                                    <p class="mb-1"><strong>B:</strong> {{ question.option_b }}</p>
+                                    <p class="mb-1"><strong>C:</strong> {{ question.option_c }}</p>
+                                    <p class="mb-1"><strong>D:</strong> {{ question.option_d }}</p>
+                                    <p class="mb-0 text-success"><strong>Correct Answer: {{ question.correct_answer }}</strong></p>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        </div>
+    {% else %}
+        <div class="empty-state text-center py-5">
+            <p class="text-muted">No questions uploaded yet.</p>
+        </div>
+    {% endif %}
+    </div>
+</div>
+{% endblock %}

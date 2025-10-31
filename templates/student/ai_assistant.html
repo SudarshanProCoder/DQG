@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}AI Assistant - Dynamic Question Generator{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="page-header mb-4">
+        <a href="{{ url_for('student_dashboard') }}" class="btn-back">← Back to Dashboard</a>
+        <h1 class="h2 mb-2">🤝 AI Assistant</h1>
+        <p class="text-muted">Personalized insights based on your test performance. Weak areas and recommended topics to revise.</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card glass-card">
+            <div class="stat-icon">🎯</div>
+            <div>
+                <div class="stat-title">Overall Accuracy</div>
+                <div class="stat-value">{{ kpis.overall_accuracy }}%</div>
+            </div>
+        </div>
+        <div class="stat-card glass-card">
+            <div class="stat-icon">📝</div>
+            <div>
+                <div class="stat-title">Total Questions Attempted</div>
+                <div class="stat-value">{{ kpis.total_attempts }}</div>
+            </div>
+        </div>
+        <div class="stat-card glass-card">
+            <div class="stat-icon">🏆</div>
+            <div>
+                <div class="stat-title">Topics Mastered (≥80%)</div>
+                <div class="stat-value">{{ kpis.topics_mastered }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass-card mt-4">
+        <h3 class="h5 mb-3">📌 Recommended Focus Areas</h3>
+        {% if recommendations %}
+        <div class="assignments-grid-3">
+            {% for r in recommendations %}
+            <div class="assignment-card-enhanced glass-card">
+                <div class="card-header-section mb-2">
+                    <h4 class="h6 mb-1">{{ r.title }}</h4>
+                </div>
+                <div class="text-muted small">{{ r.detail }}</div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">Great job! No weak topics detected yet. Keep practicing.</p>
+        {% endif %}
+    </div>
+
+    <div class="charts-grid mt-4">
+        <div class="chart-container glass-card">
+            <div class="chart-header">Accuracy by Topic</div>
+            <canvas id="chartTopic"></canvas>
+        </div>
+        <div class="chart-container glass-card">
+            <div class="chart-header">Accuracy by Bloom's Level</div>
+            <canvas id="chartBL"></canvas>
+        </div>
+        <div class="chart-container glass-card">
+            <div class="chart-header">Accuracy by Difficulty</div>
+            <canvas id="chartDiff"></canvas>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+    const charts = {{ charts | tojson }};
+
+    function makeBarChart(id, labels, data, color) {
+        const ctx = document.getElementById(id);
+        if (!ctx) return;
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Accuracy %',
+                    data: data,
+                    backgroundColor: color,
+                    borderRadius: 8,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { enabled: true }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: { stepSize: 20 }
+                    }
+                }
+            }
+        });
+    }
+
+    makeBarChart('chartTopic', charts.topicAccuracy.labels, charts.topicAccuracy.values, 'rgba(59, 130, 246, 0.5)');
+    makeBarChart('chartBL', charts.blAccuracy.labels, charts.blAccuracy.values, 'rgba(16, 185, 129, 0.5)');
+    makeBarChart('chartDiff', charts.difficultyAccuracy.labels, charts.difficultyAccuracy.values, 'rgba(245, 158, 11, 0.5)');
+})();
+</script>
+{% endblock %}

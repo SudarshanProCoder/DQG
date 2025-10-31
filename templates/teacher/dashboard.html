@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+
+{% block title %}Teacher Dashboard - Dynamic Question Generator{% endblock %}
+
+{% block content %}
+<div class="dashboard-container animate-fade-in">
+    <div class="dashboard-header mb-4">
+        <h1 class="h2 mb-2">👨‍🏫 Teacher Dashboard</h1>
+        <p class="text-muted">Welcome back, {{ session.username }}! Here's your overview.</p>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid mb-4">
+        <div class="stat-card glass-card">
+            <div class="stat-icon">📊</div>
+            <div class="stat-info">
+                <h3>{{ total_questions }}</h3>
+                <p>Total Questions</p>
+            </div>
+        </div>
+        <div class="stat-card glass-card">
+            <div class="stat-icon">📝</div>
+            <div class="stat-info">
+                <h3>{{ tests|length }}</h3>
+                <p>Tests Created</p>
+            </div>
+        </div>
+        <div class="stat-card glass-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-info">
+                <h3>{{ total_students }}</h3>
+                <p>Students</p>
+            </div>
+        </div>
+        <div class="stat-card glass-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-info">
+                <h3>{{ recent_results|length }}</h3>
+                <p>Recent Submissions</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="charts-grid mb-4">
+        <!-- Pie Chart: Questions by Topic -->
+        <div class="glass-card chart-container">
+            <h3 class="h4 mb-3">Questions by Topic</h3>
+            <canvas id="topicPieChart"></canvas>
+        </div>
+
+        <!-- Donut Chart: Questions by Bloom's Level -->
+        <div class="glass-card chart-container">
+            <h3 class="h4 mb-3">Bloom's Taxonomy Distribution</h3>
+            <canvas id="blDonutChart"></canvas>
+        </div>
+
+        <!-- Line Chart: Performance Over Time -->
+        <div class="glass-card chart-container chart-wide">
+            <h3 class="h4 mb-3">Average Performance (Last 7 Days)</h3>
+            <canvas id="performanceLineChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Tests Section -->
+    <div class="section glass-card mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h4 mb-0">📋 My Tests</h2>
+        </div>
+        {% if tests %}
+            <div class="tests-grid">
+                {% for test in tests %}
+                <div class="test-card glass-card">
+                    <h3 class="h5">{{ test.title }}</h3>
+                    <p class="text-muted mb-2">{{ test.description or 'No description' }}</p>
+                    <div class="test-meta">
+                        <span class="badge bg-info">Questions: {{ test.test_questions|length }}</span>
+                        <span class="text-muted">{{ test.created_at.strftime('%Y-%m-%d') }}</span>
+                    </div>
+                    <div class="test-actions mt-3">
+                        <a href="{{ url_for('assign_test', test_id=test.id) }}" class="btn-small btn-primary">Assign</a>
+                        <a href="{{ url_for('view_results', test_id=test.id) }}" class="btn-small btn-secondary">Results</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state text-center py-5">
+                <p class="text-muted">No tests created yet. <a href="{{ url_for('create_test') }}">Create your first test!</a></p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Recent Results -->
+    {% if recent_results %}
+    <div class="section glass-card">
+        <h2 class="h4 mb-3">📊 Recent Results</h2>
+        <div class="results-table">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Test</th>
+                        <th>Score</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for result in recent_results %}
+                    <tr>
+                        <td>{{ result.student.username }}</td>
+                        <td>{{ result.test.title }}</td>
+                        <td><span class="badge bg-{{ 'success' if result.percentage >= 70 else 'warning' if result.percentage >= 50 else 'danger' }}">{{ "%.1f"|format(result.percentage) }}%</span></td>
+                        <td>{{ result.completed_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Chart colors
+const chartColors = {
+    primary: ['#38bdf8', '#60a5fa', '#3b82f6', '#2563eb', '#1d4ed8'],
+    success: ['#10b981', '#34d399', '#6ee7b7'],
+    warning: ['#f59e0b', '#fbbf24', '#fcd34d'],
+    danger: ['#ef4444', '#f87171', '#fca5a5'],
+    info: ['#06b6d4', '#22d3ee', '#67e8f9'],
+    purple: ['#a855f7', '#c084fc', '#d8b4fe']
+};
+
+// Topic Pie Chart
+{% if topic_dist %}
+const topicCtx = document.getElementById('topicPieChart').getContext('2d');
+new Chart(topicCtx, {
+    type: 'pie',
+    data: {
+        labels: {{ topic_dist.keys()|list|tojson }},
+        datasets: [{
+            data: {{ topic_dist.values()|list|tojson }},
+            backgroundColor: chartColors.primary,
+            borderWidth: 2,
+            borderColor: 'rgba(255, 255, 255, 0.8)'
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: { padding: 15, font: { size: 12 } }
+            },
+            tooltip: {
+                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                padding: 10,
+                titleFont: { size: 14 },
+                bodyFont: { size: 12 }
+            }
+        }
+    }
+});
+{% endif %}
+
+// Bloom's Level Donut Chart
+{% if bl_dist %}
+const blCtx = document.getElementById('blDonutChart').getContext('2d');
+new Chart(blCtx, {
+    type: 'doughnut',
+    data: {
+        labels: {{ bl_dist.keys()|list|tojson }},
+        datasets: [{
+            data: {{ bl_dist.values()|list|tojson }},
+            backgroundColor: chartColors.success,
+            borderWidth: 2,
+            borderColor: 'rgba(255, 255, 255, 0.8)'
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        cutout: '60%',
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: { padding: 15, font: { size: 12 } }
+            },
+            tooltip: {
+                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                padding: 10,
+                titleFont: { size: 14 },
+                bodyFont: { size: 12 }
+            }
+        }
+    }
+});
+{% endif %}
+
+// Performance Line Chart
+{% if performance_data %}
+const perfCtx = document.getElementById('performanceLineChart').getContext('2d');
+new Chart(perfCtx, {
+    type: 'line',
+    data: {
+        labels: {{ performance_data.dates|tojson }},
+        datasets: [{
+            label: 'Average Score (%)',
+            data: {{ performance_data.scores|tojson }},
+            borderColor: '#38bdf8',
+            backgroundColor: 'rgba(56, 189, 248, 0.1)',
+            borderWidth: 3,
+            fill: true,
+            tension: 0.4,
+            pointRadius: 5,
+            pointHoverRadius: 7,
+            pointBackgroundColor: '#38bdf8',
+            pointBorderColor: '#fff',
+            pointBorderWidth: 2
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+            legend: {
+                display: true,
+                position: 'top',
+                labels: { font: { size: 12 }, padding: 15 }
+            },
+            tooltip: {
+                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                padding: 10,
+                titleFont: { size: 14 },
+                bodyFont: { size: 12 }
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                max: 100,
+                ticks: {
+                    callback: function(value) {
+                        return value + '%';
+                    }
+                },
+                grid: {
+                    color: 'rgba(255, 255, 255, 0.1)'
+                }
+            },
+            x: {
+                grid: {
+                    color: 'rgba(255, 255, 255, 0.1)'
+                }
+            }
+        }
+    }
+});
+{% endif %}
+</script>
+{% endblock %}

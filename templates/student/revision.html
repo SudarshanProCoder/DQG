@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}AI Revision - Dynamic Question Generator{% endblock %}
+
+{% block content %}
+<div class="dashboard-container animate-fade-in">
+    <div class="page-header mb-3">
+        <a href="{{ url_for('student_dashboard') }}" class="btn-back">← Back to Dashboard</a>
+        <h1 class="h2 mb-1">🧠 AI Revision Assistant</h1>
+        <p class="text-muted">Auto-generated flashcards based on questions you missed. Flip cards to view concise notes.</p>
+    </div>
+
+    {% if not cards %}
+    <div class="glass-card">
+        <p class="text-muted mb-0">No missed questions yet. Complete a test to see revision notes.</p>
+    </div>
+    {% else %}
+    <div class="assignments-grid-3">
+        {% for c in cards %}
+        <div class="glass-card" style="perspective: 1000px;">
+            <div class="flashcard" style="position: relative; transform-style: preserve-3d; transition: transform 0.5s; min-height: 180px;" onclick="this.style.transform = this.style.transform ? '' : 'rotateY(180deg)';">
+                <div class="front" style="position:absolute; inset:0; backface-visibility:hidden; display:flex; flex-direction:column; gap:8px;">
+                    <div class="badge-soft">{{ c.topic }} • {{ c.bl }} • {{ c.difficulty }}</div>
+                    <div class="question-text">{{ c.question }}</div>
+                    <div class="text-muted small">Tap to flip</div>
+                </div>
+                <div class="back" style="position:absolute; inset:0; backface-visibility:hidden; transform: rotateY(180deg); display:flex; flex-direction:column; gap:8px;">
+                    <div class="question-text">Summary</div>
+                    <div class="text-muted" style="white-space:pre-wrap;">{{ c.summary }}</div>
+                    <div class="badge-soft">Correct: {{ c.correct }}</div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

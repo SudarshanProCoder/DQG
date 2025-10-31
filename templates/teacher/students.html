@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Students - Dynamic Question Generator{% endblock %}
+
+{% block content %}
+<div class="dashboard-container animate-fade-in">
+    <div class="page-header mb-3">
+        <a href="{{ url_for('teacher_dashboard') }}" class="btn-back">← Back to Dashboard</a>
+        <h1 class="h2 mb-1">👥 Students</h1>
+        <p class="text-muted">All registered students. Total: <strong>{{ total }}</strong></p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card glass-card">
+            <div class="stat-icon">👨‍🎓</div>
+            <div>
+                <div class="stat-title">Total Students</div>
+                <div class="stat-value">{{ total }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass-card mt-4 results-table">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 mb-0">Student List</h2>
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th style="width:60px;">#</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Joined</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in students %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ s.username }}</td>
+                        <td>{{ s.email }}</td>
+                        <td>{{ s.created_at.strftime('%b %d, %Y') if s.created_at else '-' }}</td>
+                    </tr>
+                    {% endfor %}
+                    {% if not students %}
+                    <tr>
+                        <td colspan="4" class="text-muted">No students registered yet.</td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
