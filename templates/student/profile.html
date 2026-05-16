@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - Dynamic Question Generator{% endblock %}
+
+{% block content %}
+<div class="dashboard-container animate-fade-in">
+    <div class="page-header mb-4">
+        <a href="{{ url_for('student.student_dashboard') }}" class="btn-back">← Back to Dashboard</a>
+        <h1 class="h2 mb-2">👤 My Profile</h1>
+        <p class="text-muted">Update your profile information and profile picture.</p>
+    </div>
+
+    <div class="profile-section glass-card mb-4">
+        <form method="POST" enctype="multipart/form-data" class="profile-form">
+            <div class="profile-header mb-4">
+                <div class="profile-image-container">
+                    {% if user.profile_image %}
+                    <img src="{{ user.profile_image }}" alt="Profile" class="profile-image" id="profileImagePreview">
+                    {% else %}
+                    <div class="profile-image-placeholder" id="profileImagePreview">
+                        <span class="profile-icon">👤</span>
+                    </div>
+                    {% endif %}
+                    <label for="profile_image" class="profile-image-upload">
+                        <input type="file" id="profile_image" name="profile_image" accept="image/*" style="display: none;" onchange="previewImage(this)">
+                        <span class="upload-icon">📷</span>
+                        <span>Change Photo</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-grid form-grid-2">
+                <div class="form-group">
+                    <label for="full_name" class="form-label fw-semibold">Full Name</label>
+                    <input type="text" id="full_name" name="full_name" class="form-control form-control-lg" 
+                           value="{{ user.full_name or '' }}" placeholder="Enter your full name">
+                    <small class="text-muted">Your complete name as per records.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="prn" class="form-label fw-semibold">PRN <span class="text-danger">*</span></label>
+                    <input type="text" id="prn" name="prn" class="form-control form-control-lg" 
+                           value="{{ user.prn or '' }}" placeholder="14-digit alphanumeric PRN" 
+                           maxlength="14" pattern="[A-Za-z0-9]{14}">
+                    <small class="text-muted">14-digit Permanent Registration Number (alphanumeric).</small>
+                </div>
+            </div>
+
+            <div class="form-grid form-grid-2">
+                <div class="form-group">
+                    <label for="roll_no" class="form-label fw-semibold">Roll Number</label>
+                    <input type="text" id="roll_no" name="roll_no" class="form-control form-control-lg" 
+                           value="{{ user.roll_no or '' }}" placeholder="Enter roll number">
+                    <small class="text-muted">Your class roll number.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="class_name" class="form-label fw-semibold">Class</label>
+                    <input type="text" id="class_name" name="class_name" class="form-control form-control-lg" 
+                           value="{{ user.class_name or '' }}" placeholder="e.g., TY-IT-A, SY-COMPS-B">
+                    <small class="text-muted">Your class designation.</small>
+                </div>
+            </div>
+
+            <div class="form-grid form-grid-2">
+                <div class="form-group">
+                    <label for="branch" class="form-label fw-semibold">Branch</label>
+                    <input type="text" id="branch" name="branch" class="form-control form-control-lg" 
+                           value="{{ user.branch or '' }}" placeholder="e.g., Information Technology, Computer Engineering">
+                    <small class="text-muted">Your branch/department.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone_no" class="form-label fw-semibold">Phone Number</label>
+                    <input type="tel" id="phone_no" name="phone_no" class="form-control form-control-lg" 
+                           value="{{ user.phone_no or '' }}" placeholder="e.g., +91 9876543210" 
+                           pattern="[0-9+\s-]{10,15}">
+                    <small class="text-muted">Your contact number.</small>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="mentor_name" class="form-label fw-semibold">Mentor Name</label>
+                <input type="text" id="mentor_name" name="mentor_name" class="form-control form-control-lg" 
+                       value="{{ user.mentor_name or '' }}" placeholder="Enter your mentor's name">
+                <small class="text-muted">Name of your assigned mentor/faculty advisor.</small>
+            </div>
+
+            <div class="profile-actions mt-4">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-save"></i> Save Profile
+                </button>
+                <a href="{{ url_for('student.student_dashboard') }}" class="btn btn-secondary btn-lg">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <div class="info-section glass-card">
+        <h3 class="h4 mb-3">ℹ️ Profile Information</h3>
+        <div class="info-grid">
+            <div class="info-item">
+                <div class="info-icon">📧</div>
+                <div class="info-content">
+                    <h4>Email</h4>
+                    <p>{{ user.email }}</p>
+                </div>
+            </div>
+            <div class="info-item">
+                <div class="info-icon">👤</div>
+                <div class="info-content">
+                    <h4>Username</h4>
+                    <p>{{ user.username }}</p>
+                </div>
+            </div>
+            <div class="info-item">
+                <div class="info-icon">📅</div>
+                <div class="info-content">
+                    <h4>Member Since</h4>
+                    <p>{{ user.created_at.strftime('%B %d, %Y') if user.created_at else 'N/A' }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function previewImage(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const preview = document.getElementById('profileImagePreview');
+            if (preview.classList.contains('profile-image-placeholder')) {
+                preview.outerHTML = `<img src="${e.target.result}" alt="Profile" class="profile-image" id="profileImagePreview">`;
+            } else {
+                preview.src = e.target.result;
+            }
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+// PRN validation
+document.getElementById('prn')?.addEventListener('input', function(e) {
+    this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+});
+</script>
+
+<style>
+.profile-image-container {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.profile-image {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid var(--primary);
+    box-shadow: 0 4px 12px rgba(56,189,248,0.3);
+    margin-bottom: 15px;
+}
+
+.profile-image-placeholder {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(56,189,248,0.2) 0%, rgba(96,165,250,0.2) 100%);
+    border: 4px solid var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 15px;
+    box-shadow: 0 4px 12px rgba(56,189,248,0.3);
+}
+
+.profile-icon {
+    font-size: 60px;
+    opacity: 0.6;
+}
+
+.profile-image-upload {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: var(--primary);
+    color: white;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 500;
+}
+
+.profile-image-upload:hover {
+    background: var(--primary-700);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(56,189,248,0.3);
+}
+
+.upload-icon {
+    font-size: 18px;
+}
+
+.profile-actions {
+    display: flex;
+    gap: 15px;
+    justify-content: flex-start;
+}
+</style>
+{% endblock %}
+

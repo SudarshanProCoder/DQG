@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}Create Question Paper - Dynamic Question Generator{% endblock %}
+
+{% block content %}
+<div class="dashboard-container animate-fade-in">
+    <div class="page-header mb-4">
+        <a href="{{ url_for('teacher.teacher_dashboard') }}" class="btn-back">← Back to Dashboard</a>
+        <h1 class="h2 mb-2">📄 Create Question Paper</h1>
+        <p class="text-muted">Generate a formatted question paper with proper layout, marks, and Bloom's taxonomy analysis.</p>
+    </div>
+
+    <div class="generator-section glass-card mb-4">
+        <div class="generator-header mb-4">
+            <h2 class="h3 mb-2">📋 Question Paper Generator</h2>
+            <p class="text-muted">Select a test and configure the question paper settings.</p>
+        </div>
+
+        <form method="POST" class="generator-form" id="questionPaperForm">
+            <div class="form-grid form-grid-2">
+                <div class="form-group">
+                    <label for="test_id" class="form-label fw-semibold">📝 Select Test</label>
+                    <select id="test_id" name="test_id" class="form-control form-control-lg" required>
+                        <option value="">Select a test...</option>
+                        {% if tests %}
+                            {% for test in tests %}
+                            <option value="{{ test.id }}">
+                                {{ test.title }} ({{ test.test_questions|length }} questions)
+                            </option>
+                            {% endfor %}
+                        {% else %}
+                            <option disabled>No tests available. Create a test first.</option>
+                        {% endif %}
+                    </select>
+                    <small class="text-muted">Select the test to generate question paper from.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="subject" class="form-label fw-semibold">📚 Subject</label>
+                    <input type="text" id="subject" name="subject" class="form-control form-control-lg" 
+                           placeholder="e.g., Data Structures and Algorithms">
+                    <small class="text-muted">Subject name for the question paper.</small>
+                </div>
+            </div>
+
+            <div class="form-grid form-grid-3">
+                <div class="form-group">
+                    <label for="semester" class="form-label fw-semibold">Semester</label>
+                    <input type="text" id="semester" name="semester" class="form-control form-control-lg" 
+                           placeholder="e.g., Semester VI">
+                    <small class="text-muted">Semester information.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="date" class="form-label fw-semibold">📅 Date</label>
+                    <input type="date" id="date" name="date" class="form-control form-control-lg" 
+                           value="{{ date_today }}">
+                    <small class="text-muted">Examination date.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="time_duration" class="form-label fw-semibold">⏱️ Duration</label>
+                    <input type="text" id="time_duration" name="time_duration" class="form-control form-control-lg" 
+                           value="2 hours" placeholder="e.g., 2 hours">
+                    <small class="text-muted">Time duration for the exam.</small>
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="form-grid form-grid-2">
+                <div class="form-group">
+                    <label for="num_questions" class="form-label fw-semibold">Number of Questions</label>
+                    <input type="number" id="num_questions" name="num_questions" class="form-control form-control-lg" 
+                           value="10" min="1" max="50" required>
+                    <small class="text-muted">Number of questions to include in the paper.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="marks_per_question" class="form-label fw-semibold">Marks per Question</label>
+                    <input type="number" id="marks_per_question" name="marks_per_question" class="form-control form-control-lg" 
+                           value="1" min="0.5" max="10" step="0.5" required>
+                    <small class="text-muted">Marks allocated for each question.</small>
+                </div>
+            </div>
+
+            <div class="form-grid form-grid-2">
+                <div class="form-group">
+                    <label for="num_or_questions" class="form-label fw-semibold">OR Questions (Optional)</label>
+                    <input type="number" id="num_or_questions" name="num_or_questions" class="form-control form-control-lg" 
+                           value="0" min="0" max="10">
+                    <small class="text-muted">Number of optional OR questions to include.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="or_marks_per_question" class="form-label fw-semibold">Marks per OR Question</label>
+                    <input type="number" id="or_marks_per_question" name="or_marks_per_question" class="form-control form-control-lg" 
+                           value="1" min="0.5" max="10" step="0.5">
+                    <small class="text-muted">Marks allocated for each OR question.</small>
+                </div>
+            </div>
+
+            <div class="generator-actions">
+                <button type="submit" class="btn btn-primary btn-lg w-100" id="generateBtn">
+                    <i class="fas fa-file-pdf"></i> Generate Question Paper
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="info-section glass-card">
+        <h3 class="h4 mb-3">ℹ️ About Question Paper Generator</h3>
+        <div class="info-grid">
+            <div class="info-item">
+                <div class="info-icon">📋</div>
+                <div class="info-content">
+                    <h4>Professional Formatting</h4>
+                    <p>Generates a properly formatted question paper with college name, subject, and date.</p>
+                </div>
+            </div>
+            <div class="info-item">
+                <div class="info-icon">📊</div>
+                <div class="info-content">
+                    <h4>Bloom's Taxonomy Analysis</h4>
+                    <p>Includes pie chart and bar graph showing Bloom's taxonomy distribution at the end.</p>
+                </div>
+            </div>
+            <div class="info-item">
+                <div class="info-icon">✅</div>
+                <div class="info-content">
+                    <h4>OR Questions Support</h4>
+                    <p>Add optional OR questions with separate marks allocation for flexibility.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('questionPaperForm');
+    const btn = document.getElementById('generateBtn');
+    
+    if (form && btn) {
+        form.addEventListener('submit', function(e) {
+            const testId = document.getElementById('test_id').value;
+            const numQuestions = parseInt(document.getElementById('num_questions').value);
+            
+            if (!testId) {
+                e.preventDefault();
+                alert('Please select a test first!');
+                return false;
+            }
+            
+            if (numQuestions < 1) {
+                e.preventDefault();
+                alert('Number of questions must be at least 1!');
+                return false;
+            }
+            
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating Question Paper...';
+        });
+    }
+});
+</script>
+{% endblock %}
+

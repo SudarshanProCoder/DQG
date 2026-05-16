@@ -5,7 +5,7 @@
 {% block content %}
 <div class="dashboard-container">
     <div class="page-header mb-4">
-        <a href="{{ url_for('teacher_dashboard') }}" class="btn-back">← Back to Dashboard</a>
+        <a href="{{ url_for('teacher.teacher_dashboard') }}" class="btn-back">← Back to Dashboard</a>
         <h1 class="h2 mb-2">➕ Create New Test</h1>
         <p class="text-muted">Set test details and optionally filter which questions go into the pool.</p>
     </div>
@@ -38,24 +38,67 @@
             <p class="text-muted mb-3">Choose which questions go into the pool. If left as "All", we will include every question you’ve uploaded.</p>
 
             <div class="form-grid form-grid-3">
-                <div class="form-group">
-                    <label for="bl_level">Bloom's Taxonomy Level</label>
-                    <select id="bl_level" name="bl_level">
-                        <option value="All">All Levels</option>
-                        {% if available_bl_levels %}
-                            {% for bl in available_bl_levels %}
-                            <option value="{{ bl }}">{{ bl }}</option>
-                            {% endfor %}
-                        {% else %}
-                            <option value="Remember">Remember</option>
-                            <option value="Understand">Understand</option>
-                            <option value="Apply">Apply</option>
-                            <option value="Analyze">Analyze</option>
-                            <option value="Evaluate">Evaluate</option>
-                            <option value="Create">Create</option>
-                        {% endif %}
-                    </select>
+                <div class="form-group form-group-full">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                        <label class="form-label fw-semibold" style="margin-bottom:0;">🧠 Bloom's Taxonomy Levels <span class="badge-soft">Optional</span></label>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <label class="switch-container" title="Each student gets an equal share of each selected level">
+                                <input type="checkbox" name="balanced_dist" checked style="display:none;" id="balancedDist">
+                                <label for="balancedDist" class="custom-switch"></label>
+                                <span style="font-size: 0.85rem; color: var(--text-secondary);">Balanced Distribution</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div style="display:flex; flex-wrap:wrap; gap:12px;">
+                        {% set bl_levels = available_bl_levels if available_bl_levels else ['Remember', 'Understand', 'Apply', 'Analyze', 'Evaluate', 'Create'] %}
+                        {% for bl in bl_levels %}
+                        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; padding:8px 16px; border-radius:12px; border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.06); transition: all 0.3s ease;" class="hover-glow">
+                            <input type="checkbox" name="bl_levels" value="{{ bl }}" style="accent-color:var(--primary); width:18px; height:18px;">
+                            <span style="font-size: 0.95rem;">{{ bl }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    <small class="helper-text">Select levels. If "Balanced" is ON, we ensure each student gets equal questions from each selected level.</small>
                 </div>
+            </div>
+
+            <style>
+                .custom-switch {
+                    width: 40px;
+                    height: 20px;
+                    background: rgba(255,255,255,0.15);
+                    border-radius: 20px;
+                    position: relative;
+                    cursor: pointer;
+                    display: inline-block;
+                    transition: background 0.3s;
+                }
+                .custom-switch::after {
+                    content: '';
+                    position: absolute;
+                    width: 16px;
+                    height: 16px;
+                    background: white;
+                    border-radius: 50%;
+                    top: 2px;
+                    left: 2px;
+                    transition: left 0.3s;
+                }
+                input:checked + .custom-switch {
+                    background: var(--primary);
+                }
+                input:checked + .custom-switch::after {
+                    left: 22px;
+                }
+                .switch-container {
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    cursor: pointer;
+                }
+            </style>
+
+            <div class="form-grid">
 
                 <div class="form-group">
                     <label for="difficulty">Difficulty</label>
@@ -94,6 +137,22 @@
                     <small class="helper-text">Select the folder/topic from your uploaded questions.</small>
                 </div>
             </div>
+
+            {% if available_types and available_types|length > 1 %}
+            <div class="form-group mt-3">
+                <label class="form-label fw-semibold">📋 Question Types <span class="badge-soft">Optional</span></label>
+                <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:6px;">
+                    {% set type_labels = {'mcq': 'MCQ', 'true_false': 'True/False', 'fill_blank': 'Fill Blank', 'match': 'Match', 'short_answer': 'Short Answer'} %}
+                    {% for t in available_types %}
+                    <label style="display:flex; align-items:center; gap:6px; cursor:pointer; padding:6px 12px; border-radius:8px; border:1px solid rgba(255,255,255,0.15); background:rgba(255,255,255,0.04);">
+                        <input type="checkbox" name="question_types" value="{{ t }}" style="accent-color:var(--primary);">
+                        <span>{{ type_labels.get(t, t) }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+                <small class="helper-text">Leave unchecked to include all types.</small>
+            </div>
+            {% endif %}
 
             <div class="form-actions">
                 <button type="submit" class="btn-primary btn-large w-100">Create Test</button>

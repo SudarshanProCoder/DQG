@@ -5,7 +5,7 @@
 {% block content %}
 <div class="dashboard-container animate-fade-in">
     <div class="page-header mb-3">
-        <a href="{{ url_for('teacher_dashboard') }}" class="btn-back">← Back to Dashboard</a>
+        <a href="{{ url_for('teacher.teacher_dashboard') }}" class="btn-back">← Back to Dashboard</a>
         <h1 class="h2 mb-1">📡 Monitor Tests</h1>
         <p class="text-muted">Track student progress per test. Live updates every 10s.</p>
     </div>
@@ -96,13 +96,13 @@
                 { title: '#', render: (_it, i) => i+1 },
                 { title: 'Student', key: 'student' },
                 { title: 'Email', key: 'email' },
-                { title: 'Score %', key: 'score' },
+                { title: 'Score %', key: 'score', render: (it) => it.score !== null && it.score !== undefined ? parseFloat(it.score).toFixed(2) + '%' : 'N/A' },
             ]);
             renderList('leaderboard', data.leaderboard || [], [
                 { title: '#', render: (_it, i) => i+1 },
                 { title: 'Student', key: 'student' },
                 { title: 'Email', key: 'email' },
-                { title: 'Avg %', key: 'avg' },
+                { title: 'Avg %', key: 'avg', render: (it) => parseFloat(it.avg || 0).toFixed(2) + '%' },
                 { title: 'Attempts', key: 'attempts' },
             ]);
         } catch (e) {

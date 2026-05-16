@@ -5,13 +5,14 @@
 {% block content %}
 <div class="dashboard-container">
     <div class="page-header mb-4">
-        <a href="{{ url_for('teacher_dashboard') }}" class="btn-back">← Back to Dashboard</a>
+        <a href="{{ url_for('teacher.teacher_dashboard') }}" class="btn-back">← Back to Dashboard</a>
         <h1 class="h2 mb-2">📤 Upload Questions</h1>
     </div>
 
     <div class="upload-section glass-card mb-4">
         <h2 class="h3 mb-3">Upload Question File</h2>
-        <p class="text-muted mb-3">Upload CSV file with questions. Format: Question, Option A, Option B, Option C, Option D, Answer, BL Level</p>
+        <p class="text-muted mb-3">Upload CSV file with questions. Format: Question, Option A, Option B, Option C, Option D, Answer, BL Level<br>
+        <small>Optional columns: Topic, Difficulty, Type (MCQ/Fill/T-F/Match/Short), Blank Answer, Match Left, Match Right, Model Answer</small></p>
         
         <form method="POST" enctype="multipart/form-data" class="upload-form">
             <div class="mb-3">
@@ -64,6 +65,10 @@
                                 <div class="d-flex justify-content-between align-items-start mb-2">
                                     <h4 class="h5 mb-0">Q{{ question.id }}: {{ question.question_text }}</h4>
                                     <div class="question-badges">
+                                        {% set qtype = question.question_type or 'mcq' %}
+                                        <span class="badge bg-{{ 'primary' if qtype == 'mcq' else 'success' if qtype == 'true_false' else 'warning text-dark' if qtype == 'fill_blank' else 'info' if qtype == 'match' else 'secondary' }}">
+                                            {{ 'MCQ' if qtype == 'mcq' else 'T/F' if qtype == 'true_false' else 'Fill' if qtype == 'fill_blank' else 'Match' if qtype == 'match' else 'Short' }}
+                                        </span>
                                         <span class="badge bg-info">{{ question.bl_level }}</span>
                                         <span class="badge bg-warning text-dark">{{ question.difficulty or 'Medium' }}</span>
                                         <span class="badge bg-secondary">{{ question.topic or 'General' }}</span>

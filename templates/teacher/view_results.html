@@ -5,7 +5,7 @@
 {% block content %}
 <div class="dashboard-container">
     <div class="page-header mb-3">
-        <a href="{{ url_for('teacher_dashboard') }}" class="btn-back">← Back to Dashboard</a>
+        <a href="{{ url_for('teacher.teacher_dashboard') }}" class="btn-back">← Back to Dashboard</a>
         <h1 class="h2 mb-1">📊 Test Results</h1>
         <p class="text-muted">View class performance and detailed scores for a selected test.</p>
     </div>
@@ -37,21 +37,21 @@
         <div class="stat-card glass-card">
             <div class="stat-icon">🎯</div>
             <div class="stat-info">
-                <h3>{{ ('%.1f'|format(chart_data.scores|sum / (chart_data.scores|length or 1))) }}%</h3>
+                <h3>{{ ('%.2f'|format(chart_data.scores|sum / (chart_data.scores|length or 1))) }}%</h3>
                 <p>Average</p>
             </div>
         </div>
         <div class="stat-card glass-card">
             <div class="stat-icon">🏅</div>
             <div class="stat-info">
-                <h3>{{ ('%.1f'|format((chart_data.scores|max) if chart_data.scores else 0)) }}%</h3>
+                <h3>{{ ('%.2f'|format((chart_data.scores|max) if chart_data.scores else 0)) }}%</h3>
                 <p>Highest</p>
             </div>
         </div>
         <div class="stat-card glass-card">
             <div class="stat-icon">📉</div>
             <div class="stat-info">
-                <h3>{{ ('%.1f'|format((chart_data.scores|min) if chart_data.scores else 0)) }}%</h3>
+                <h3>{{ ('%.2f'|format((chart_data.scores|min) if chart_data.scores else 0)) }}%</h3>
                 <p>Lowest</p>
             </div>
         </div>
@@ -78,16 +78,27 @@
                         <th>Score</th>
                         <th>Percentage</th>
                         <th>Time Taken</th>
+                        <th>Tab Switches</th>
                         <th>Completed</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for result in results %}
+                    {% set ts_count = result.get('tab_switch_count', 0) or 0 %}
                     <tr>
                         <td>{{ result.student.username }}</td>
                         <td>{{ result.score }}/{{ result.total_questions }}</td>
-                        <td><span class="badge bg-{{ 'success' if result.percentage >= 70 else 'warning' if result.percentage >= 50 else 'danger' }}">{{ "%.1f"|format(result.percentage) }}%</span></td>
+                        <td><span class="badge bg-{{ 'success' if result.percentage >= 70 else 'warning' if result.percentage >= 50 else 'danger' }}">{{ "%.2f"|format(result.percentage) }}%</span></td>
                         <td>{{ result.time_taken }}s</td>
+                        <td>
+                            {% if ts_count == 0 %}
+                            <span class="badge bg-success" title="No tab switches detected">✓ 0</span>
+                            {% elif ts_count <= 3 %}
+                            <span class="badge bg-warning text-dark" title="Minor: {{ ts_count }} tab switch(es)">⚠ {{ ts_count }}</span>
+                            {% else %}
+                            <span class="badge bg-danger" title="Suspicious: {{ ts_count }} tab switches!">🚨 {{ ts_count }}</span>
+                            {% endif %}
+                        </td>
                         <td>{{ result.completed_at.strftime('%Y-%m-%d %H:%M') }}</td>
                     </tr>
                     {% endfor %}

@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "DQG Mobile",
+    "slug": "dqg-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "backgroundColor": "#0a0a1a"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.dqg.mobile"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0a0a1a"
+      },
+      "package": "com.dqg.mobile"
+    },
+    "plugins": [
+      "expo-secure-store"
+    ]
+  }
+}

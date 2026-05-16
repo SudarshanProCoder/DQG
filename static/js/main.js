@@ -24,3 +24,18 @@
 // Sidebar toggle removed per spec (navbar stays steady)
 
 
+// Auto-dismiss flash messages and alerts after 5s
+(function() {
+  function removeAfterDelay(selector, ms) {
+    const nodes = document.querySelectorAll(selector);
+    if (!nodes || !nodes.length) return;
+    setTimeout(() => {
+      nodes.forEach(n => { try { n.remove(); } catch (e) {} });
+    }, ms);
+  }
+  // Base layout flash toasts
+  removeAfterDelay('.flash', 5000);
+  // Bootstrap alerts used on login/register pages
+  removeAfterDelay('.alert', 5000);
+})();
+

@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+
+{% block title %}Student Profile - {{ student.username }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-container animate-fade-in">
+    <div class="page-header mb-4">
+        <a href="{{ url_for('teacher.teacher_students') }}" class="btn-back">← Back to Students</a>
+        <h1 class="h2 mb-2">👤 Student Profile</h1>
+        <p class="text-muted">Detailed information about {{ student.username }}.</p>
+    </div>
+
+    <div class="student-profile-section">
+        <div class="profile-card glass-card mb-4">
+            <div class="profile-header-detail">
+                <div class="profile-image-container-detail">
+                    {% if student.profile_image %}
+                    <img src="{{ student.profile_image }}" alt="Profile" class="profile-image-large">
+                    {% else %}
+                    <div class="profile-image-placeholder-large">
+                        <span class="profile-icon-large">👤</span>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="profile-basic-info">
+                    <h2 class="h3 mb-2">{{ student.full_name or student.username }}</h2>
+                    <p class="text-muted mb-1"><strong>Username:</strong> {{ student.username }}</p>
+                    <p class="text-muted mb-1"><strong>Email:</strong> {{ student.email }}</p>
+                    <p class="text-muted mb-0"><strong>Member Since:</strong> {{ student.created_at.strftime('%B %d, %Y') if student.created_at else 'N/A' }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-grid mb-4">
+            <div class="stat-card glass-card">
+                <div class="stat-icon">📊</div>
+                <div class="stat-info">
+                    <h3>{{ total_tests }}</h3>
+                    <p>Tests Completed</p>
+                </div>
+            </div>
+            <div class="stat-card glass-card">
+                <div class="stat-icon">🎯</div>
+                <div class="stat-info">
+                    <h3>{{ '%.2f'|format(avg_score) }}%</h3>
+                    <p>Average Score</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card mb-4">
+            <h3 class="h4 mb-3">📋 Academic Information</h3>
+            <div class="info-grid-detail">
+                <div class="info-item-detail">
+                    <div class="info-label">Full Name</div>
+                    <div class="info-value">{{ student.full_name or 'Not provided' }}</div>
+                </div>
+                <div class="info-item-detail">
+                    <div class="info-label">PRN</div>
+                    <div class="info-value">{{ student.prn or 'Not provided' }}</div>
+                </div>
+                <div class="info-item-detail">
+                    <div class="info-label">Roll Number</div>
+                    <div class="info-value">{{ student.roll_no or 'Not provided' }}</div>
+                </div>
+                <div class="info-item-detail">
+                    <div class="info-label">Class</div>
+                    <div class="info-value">{{ student.class_name or 'Not provided' }}</div>
+                </div>
+                <div class="info-item-detail">
+                    <div class="info-label">Branch</div>
+                    <div class="info-value">{{ student.branch or 'Not provided' }}</div>
+                </div>
+                <div class="info-item-detail">
+                    <div class="info-label">Phone Number</div>
+                    <div class="info-value">{{ student.phone_no or 'Not provided' }}</div>
+                </div>
+                <div class="info-item-detail">
+                    <div class="info-label">Mentor Name</div>
+                    <div class="info-value">{{ student.mentor_name or 'Not provided' }}</div>
+                </div>
+            </div>
+        </div>
+
+        {% if results %}
+        <div class="glass-card">
+            <h3 class="h4 mb-3">📊 Recent Test Results</h3>
+            <div class="results-table">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Test</th>
+                            <th>Score</th>
+                            <th>Percentage</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for result in results %}
+                        <tr>
+                            <td>{{ result.test.title }}</td>
+                            <td>{{ result.score }}/{{ result.total_questions }}</td>
+                            <td><span class="badge bg-{{ 'success' if result.percentage >= 70 else 'warning' if result.percentage >= 50 else 'danger' }}">{{ "%.2f"|format(result.percentage) }}%</span></td>
+                            <td>{{ result.completed_at.strftime('%Y-%m-%d %H:%M') if result.completed_at else 'N/A' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% else %}
+        <div class="glass-card">
+            <div class="empty-state text-center py-5">
+                <p class="text-muted">No test results available yet.</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.profile-header-detail {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    padding: 20px;
+}
+
+.profile-image-large {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid var(--primary);
+    box-shadow: 0 4px 12px rgba(56,189,248,0.3);
+}
+
+.profile-image-placeholder-large {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(56,189,248,0.2) 0%, rgba(96,165,250,0.2) 100%);
+    border: 4px solid var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(56,189,248,0.3);
+}
+
+.profile-icon-large {
+    font-size: 50px;
+    opacity: 0.6;
+}
+
+.profile-basic-info {
+    flex: 1;
+}
+
+.info-grid-detail {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    padding: 20px;
+}
+
+.info-item-detail {
+    padding: 15px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+}
+
+.info-label {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 5px;
+    font-weight: 600;
+}
+
+.info-value {
+    font-size: 16px;
+    color: var(--text);
+    font-weight: 500;
+}
+
+@media (max-width: 768px) {
+    .profile-header-detail {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .info-grid-detail {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}
+

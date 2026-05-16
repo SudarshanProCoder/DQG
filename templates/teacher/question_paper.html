@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Question Paper - {{ test.title }}</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Times New Roman', serif;
+            line-height: 1.6;
+            color: #000;
+            background: #fff;
+            padding: 40px;
+        }
+        
+        .question-paper {
+            max-width: 210mm;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+        }
+        
+        .header {
+            text-align: center;
+            border-bottom: 3px solid #000;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .college-name {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .paper-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 15px 0;
+            text-transform: uppercase;
+        }
+        
+        .paper-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+        
+        .paper-info-item {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .paper-info-label {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .instructions {
+            background: #f5f5f5;
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        
+        .instructions h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+            text-decoration: underline;
+        }
+        
+        .instructions ul {
+            margin-left: 20px;
+        }
+        
+        .instructions li {
+            margin: 5px 0;
+        }
+        
+        .question {
+            margin: 25px 0;
+            page-break-inside: avoid;
+        }
+        
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+        
+        .question-number {
+            font-weight: bold;
+            font-size: 16px;
+            margin-right: 10px;
+        }
+        
+        .question-text {
+            flex: 1;
+            font-size: 15px;
+            line-height: 1.8;
+        }
+        
+        .question-marks {
+            font-weight: bold;
+            font-size: 14px;
+            white-space: nowrap;
+            margin-left: 10px;
+        }
+        
+        .options {
+            margin: 15px 0 15px 30px;
+        }
+        
+        .option {
+            margin: 8px 0;
+            font-size: 14px;
+            display: flex;
+            align-items: flex-start;
+        }
+        
+        .option-letter {
+            font-weight: bold;
+            margin-right: 10px;
+            min-width: 25px;
+        }
+        
+        .or-section {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px dashed #666;
+        }
+        
+        .or-title {
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+        
+        .charts-section {
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 2px solid #000;
+            page-break-before: always;
+        }
+        
+        .charts-title {
+            font-size: 20px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+        }
+        
+        .charts-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin: 30px 0;
+        }
+        
+        .chart-wrapper {
+            background: #f9f9f9;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        
+        .chart-title {
+            font-size: 16px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        
+        .total-marks {
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+            margin: 20px 0;
+            padding: 10px;
+            background: #f0f0f0;
+            border: 1px solid #ddd;
+        }
+        
+        @media print {
+            body {
+                padding: 0;
+            }
+            
+            .question-paper {
+                padding: 20px;
+            }
+            
+            .no-print {
+                display: none;
+            }
+        }
+        
+        .print-actions {
+            text-align: center;
+            margin: 20px 0;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 5px;
+        }
+        
+        .btn-print {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 0 10px;
+        }
+        
+        .btn-print:hover {
+            background: #0056b3;
+        }
+        
+        .btn-back {
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            border-radius: 5px;
+            display: inline-block;
+            margin: 0 10px;
+        }
+        
+        .btn-back:hover {
+            background: #5a6268;
+        }
+    </style>
+</head>
+<body>
+    <div class="question-paper">
+        <!-- Header -->
+        <div class="header">
+            <div class="college-name">{{ college_name }}</div>
+            {% if subject %}
+            <div class="paper-title">{{ subject }}</div>
+            {% endif %}
+            {% if semester %}
+            <div style="font-size: 14px; margin: 10px 0;">{{ semester }}</div>
+            {% endif %}
+            <div class="paper-info">
+                <div class="paper-info-item">
+                    <span class="paper-info-label">Date:</span>
+                    <span>{{ date }}</span>
+                </div>
+                <div class="paper-info-item">
+                    <span class="paper-info-label">Time:</span>
+                    <span>{{ time_duration }}</span>
+                </div>
+                <div class="paper-info-item">
+                    <span class="paper-info-label">Total Marks:</span>
+                    <span>{{ total_marks }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Instructions -->
+        <div class="instructions">
+            <h3>Instructions:</h3>
+            <ul>
+                <li>All questions are compulsory unless specified.</li>
+                <li>Read all questions carefully before answering.</li>
+                <li>Write your answers clearly and legibly.</li>
+                {% if or_questions %}
+                <li>Answer any {{ or_questions|length }} question(s) from the OR section.</li>
+                {% endif %}
+                <li>Marks are indicated against each question.</li>
+            </ul>
+        </div>
+
+        <!-- Main Questions -->
+        <div class="questions-section">
+            {% for question in questions %}
+            <div class="question">
+                <div class="question-header">
+                    <div style="display: flex; align-items: flex-start; flex: 1;">
+                        <span class="question-number">Q{{ loop.index }}.</span>
+                        <span class="question-text">{{ question.question_text }}</span>
+                    </div>
+                    <span class="question-marks">[{{ marks_per_question }} Marks]</span>
+                </div>
+                <div class="options">
+                    <div class="option">
+                        <span class="option-letter">A)</span>
+                        <span>{{ question.option_a }}</span>
+                    </div>
+                    <div class="option">
+                        <span class="option-letter">B)</span>
+                        <span>{{ question.option_b }}</span>
+                    </div>
+                    <div class="option">
+                        <span class="option-letter">C)</span>
+                        <span>{{ question.option_c }}</span>
+                    </div>
+                    <div class="option">
+                        <span class="option-letter">D)</span>
+                        <span>{{ question.option_d }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- OR Questions Section -->
+        {% if or_questions %}
+        <div class="or-section">
+            <div class="or-title">OR Questions (Answer any {{ or_questions|length }})</div>
+            {% for question in or_questions %}
+            <div class="question">
+                <div class="question-header">
+                    <div style="display: flex; align-items: flex-start; flex: 1;">
+                        <span class="question-number">Q{{ loop.index }} (OR).</span>
+                        <span class="question-text">{{ question.question_text }}</span>
+                    </div>
+                    <span class="question-marks">[{{ or_marks_per_question }} Marks]</span>
+                </div>
+                <div class="options">
+                    <div class="option">
+                        <span class="option-letter">A)</span>
+                        <span>{{ question.option_a }}</span>
+                    </div>
+                    <div class="option">
+                        <span class="option-letter">B)</span>
+                        <span>{{ question.option_b }}</span>
+                    </div>
+                    <div class="option">
+                        <span class="option-letter">C)</span>
+                        <span>{{ question.option_c }}</span>
+                    </div>
+                    <div class="option">
+                        <span class="option-letter">D)</span>
+                        <span>{{ question.option_d }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Total Marks Summary -->
+        <div class="total-marks">
+            Total Marks: {{ total_marks }}
+        </div>
+
+        <!-- Charts Section -->
+        <div class="charts-section">
+            <div class="charts-title">Bloom's Taxonomy Distribution Analysis</div>
+            
+            <div class="charts-container">
+                <div class="chart-wrapper">
+                    <div class="chart-title">Bloom's Taxonomy Distribution (Pie Chart)</div>
+                    <canvas id="bloomPieChart" height="300"></canvas>
+                </div>
+                
+                <div class="chart-wrapper">
+                    <div class="chart-title">Bloom's Taxonomy Distribution (Bar Chart)</div>
+                    <canvas id="bloomBarChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Print Actions -->
+    <div class="print-actions no-print">
+        <button onclick="window.print()" class="btn-print">🖨️ Print Question Paper</button>
+        <a href="{{ url_for('teacher.create_question_paper') }}" class="btn-back">← Back to Generator</a>
+    </div>
+
+    <script>
+        // Bloom's Taxonomy Pie Chart
+        const pieCtx = document.getElementById('bloomPieChart').getContext('2d');
+        const blLabels = {{ bl_distribution.keys()|list|tojson }};
+        const blValues = {{ bl_distribution.values()|list|tojson }};
+        
+        new Chart(pieCtx, {
+            type: 'pie',
+            data: {
+                labels: blLabels,
+                datasets: [{
+                    data: blValues,
+                    backgroundColor: [
+                        '#38bdf8',
+                        '#10b981',
+                        '#f59e0b',
+                        '#ef4444',
+                        '#a855f7',
+                        '#06b6d4'
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 15,
+                            font: { size: 12 }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const percentage = ((context.parsed / total) * 100).toFixed(1);
+                                return context.label + ': ' + context.parsed + ' (' + percentage + '%)';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Bloom's Taxonomy Bar Chart
+        const barCtx = document.getElementById('bloomBarChart').getContext('2d');
+        new Chart(barCtx, {
+            type: 'bar',
+            data: {
+                labels: blLabels,
+                datasets: [{
+                    label: 'Number of Questions',
+                    data: blValues,
+                    backgroundColor: '#38bdf8',
+                    borderColor: '#0284c7',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return 'Questions: ' + context.parsed.y;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        },
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.1)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+

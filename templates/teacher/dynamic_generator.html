@@ -5,9 +5,9 @@
 {% block content %}
 <div class="dashboard-container">
     <div class="page-header mb-4">
-        <a href="{{ url_for('teacher_dashboard') }}" class="btn-back">← Back to Dashboard</a>
+        <a href="{{ url_for('teacher.teacher_dashboard') }}" class="btn-back">← Back to Dashboard</a>
         <h1 class="h2 mb-2">🧠 Dynamic Question Generator</h1>
-        <p class="text-muted">Generate new questions using AI based on your uploaded questions. Powered by Gemini Flash 2.5</p>
+        <p class="text-muted">Generate new questions using AI based on your uploaded questions. Powered by OpenAI GPT-4o-mini, Gemini 2.5 Flash, or Hugging Face</p>
     </div>
 
     <div class="generator-section glass-card mb-4">
@@ -16,19 +16,39 @@
             <p class="text-muted">Select a topic folder and configure parameters to generate new questions automatically.</p>
         </div>
 
-        {% if not gemini_available %}
+        {% if not gemini_available and not openai_available and not hf_available %}
         <div class="alert alert-warning mb-4">
-            <strong>⚠️ Gemini API Not Available</strong><br>
-            Please install the required package: <code>pip install google-generativeai</code><br>
-            Also set your Gemini API key as an environment variable: <code>GEMINI_API_KEY=your-key-here</code>
+            <strong>⚠️ AI Models Not Available</strong><br>
+            Please install at least one of the following:<br>
+            <strong>Option 1 (Recommended):</strong> <code>pip install openai</code> and set <code>OPENAI_API_KEY</code><br>
+            <strong>Option 2:</strong> <code>pip install google-generativeai</code> and set <code>GEMINI_API_KEY</code><br>
+            <strong>Option 3 (Fallback):</strong> <code>pip install transformers torch</code> for Hugging Face models
+        </div>
+        {% elif openai_available %}
+        <div class="alert alert-success mb-4">
+            <strong>✅ OpenAI API Ready</strong><br>
+            {% if gemini_available %}OpenAI (primary), Gemini (fallback),{% endif %}
+            {% if hf_available %} and Hugging Face (fallback) are available.{% else %}OpenAI will be used for generation.{% endif %}
+        </div>
+        {% elif gemini_available %}
+        <div class="alert alert-info mb-4">
+            <strong>ℹ️ Using Gemini API</strong><br>
+            OpenAI is not available. Using Gemini API{% if hf_available %} with Hugging Face fallback{% endif %}. For better results, install: <code>pip install openai</code> and set <code>OPENAI_API_KEY</code>
+        </div>
+        {% elif hf_available %}
+        <div class="alert alert-warning mb-4">
+            <strong>⚠️ Using Hugging Face Fallback Only</strong><br>
+            Neither OpenAI nor Gemini are available. Using Hugging Face transformers as fallback. For better results, install OpenAI or Gemini.
         </div>
         {% endif %}
 
-        <form method="POST" class="generator-form" {% if not gemini_available %}onsubmit="return false;"{% endif %}>
+        <form method="POST" action="{{ url_for('teacher.dynamic_generator') }}" class="generator-form" id="generatorForm" 
+              data-gemini-available="{% if gemini_available %}true{% else %}false{% endif %}" 
+              data-hf-available="{% if hf_available %}true{% else %}false{% endif %}">
             <div class="form-grid form-grid-2">
                 <div class="form-group">
                     <label for="topic" class="form-label fw-semibold">📁 Source Topic/Folder</label>
-                    <select id="topic" name="topic" class="form-control form-control-lg" required {% if not gemini_available %}disabled{% endif %}>
+                    <select id="topic" name="topic" class="form-control form-control-lg" required>
                         <option value="">Select a topic folder...</option>
                         {% if available_topics %}
                             {% for topic in available_topics %}
@@ -50,7 +70,7 @@
                 <div class="form-group">
                     <label for="num_questions" class="form-label fw-semibold">Number of Questions</label>
                     <input type="number" id="num_questions" name="num_questions" class="form-control form-control-lg" 
-                           value="5" min="1" max="20" required {% if not gemini_available %}disabled{% endif %}>
+                           value="5" min="1" max="20" required>
                     <small class="text-muted">How many new questions to generate (1-20).</small>
                 </div>
             </div>
@@ -58,7 +78,7 @@
             <div class="form-grid form-grid-3">
                 <div class="form-group">
                     <label for="difficulty" class="form-label fw-semibold">Difficulty Level</label>
-                    <select id="difficulty" name="difficulty" class="form-control form-control-lg" {% if not gemini_available %}disabled{% endif %}>
+                    <select id="difficulty" name="difficulty" class="form-control form-control-lg">
                         <option value="Easy">Easy</option>
                         <option value="Medium" selected>Medium</option>
                         <option value="Hard">Hard</option>
@@ -67,7 +87,7 @@
 
                 <div class="form-group">
                     <label for="bl_level" class="form-label fw-semibold">Bloom's Taxonomy</label>
-                    <select id="bl_level" name="bl_level" class="form-control form-control-lg" {% if not gemini_available %}disabled{% endif %}>
+                    <select id="bl_level" name="bl_level" class="form-control form-control-lg">
                         <option value="Remember">Remember</option>
                         <option value="Understand">Understand</option>
                         <option value="Apply" selected>Apply</option>
@@ -79,7 +99,7 @@
 
                 <div class="form-group">
                     <label for="engineering_level" class="form-label fw-semibold">Engineering Level</label>
-                    <select id="engineering_level" name="engineering_level" class="form-control form-control-lg" {% if not gemini_available %}disabled{% endif %}>
+                    <select id="engineering_level" name="engineering_level" class="form-control form-control-lg">
                         <option value="Beginner">Beginner</option>
                         <option value="Intermediate" selected>Intermediate</option>
                         <option value="Advanced">Advanced</option>
@@ -88,12 +108,80 @@
                 </div>
             </div>
 
+            <div class="form-group">
+                <label for="question_type" class="form-label fw-semibold">📋 Question Type</label>
+                <select id="question_type" name="question_type" class="form-control form-control-lg">
+                    <option value="mcq" selected>Multiple Choice (MCQ)</option>
+                    <option value="true_false">True / False</option>
+                    <option value="fill_blank">Fill in the Blanks</option>
+                    <option value="match">Match the Following</option>
+                    <option value="short_answer">Short Answer</option>
+                </select>
+                <small class="text-muted d-block mt-1" id="typeDescription">Standard 4-option MCQ with one correct answer.</small>
+            </div>
+
+            <div class="form-group">
+                <label for="similarity_threshold" class="form-label fw-semibold">🔍 Semantic Similarity Threshold</label>
+                <input type="range" id="similarity_threshold" name="similarity_threshold" class="form-range" 
+                       min="0.5" max="0.95" step="0.05" value="0.85">
+                <div class="d-flex justify-content-between">
+                    <small class="text-muted">More Strict (0.5)</small>
+                    <small class="text-muted fw-bold" id="thresholdValue">0.85</small>
+                    <small class="text-muted">Less Strict (0.95)</small>
+                </div>
+                <small class="text-muted d-block mt-1">Questions above this similarity to existing ones will be filtered out. Higher = more similar questions allowed.</small>
+            </div>
+
             <div class="generator-actions">
-                <button type="submit" class="btn btn-primary btn-lg w-100" id="generateBtn" {% if not gemini_available %}disabled{% endif %}>
+                <button type="submit" class="btn btn-primary btn-lg w-100" id="generateBtn">
                     <i class="fas fa-magic"></i> Generate Questions
                 </button>
             </div>
         </form>
+    </div>
+
+    <div class="export-section glass-card mb-4">
+        <div class="export-header mb-3">
+            <h3 class="h4 mb-2">📥 Export Questions to CSV</h3>
+            <p class="text-muted">Download questions from your topic folders or recently generated questions.</p>
+        </div>
+        
+        <div class="export-actions">
+            <div class="form-group mb-3">
+                <label for="export_topic" class="form-label fw-semibold">Export by Topic</label>
+                <div class="input-group">
+                    <select id="export_topic" class="form-control form-control-lg">
+                        <option value="">Select a topic folder...</option>
+                        {% if available_topics %}
+                            {% for topic in available_topics %}
+                            <option value="{{ topic }}">
+                                {% if '/' in topic %}
+                                    └─ {{ topic.split('/')[-1] }} ({{ topic }})
+                                {% else %}
+                                    {{ topic }}
+                                {% endif %}
+                            </option>
+                            {% endfor %}
+                        {% else %}
+                            <option disabled>No topics available</option>
+                        {% endif %}
+                    </select>
+                    <button type="button" class="btn btn-success" id="exportTopicBtn" disabled>
+                        <i class="fas fa-download"></i> Export Topic
+                    </button>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label fw-semibold">Quick Export</label>
+                <div>
+                    <a href="{{ url_for('teacher.export_recent_generated_csv') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-clock"></i> Export Recently Generated (Last 24h)
+                    </a>
+                </div>
+                <small class="text-muted d-block mt-2">Download all questions generated in the last 24 hours.</small>
+            </div>
+        </div>
     </div>
 
     <div class="info-section glass-card">
@@ -102,22 +190,29 @@
             <div class="info-item">
                 <div class="info-icon">📊</div>
                 <div class="info-content">
-                    <h4>Analyze Existing Questions</h4>
-                    <p>AI analyzes your uploaded questions to understand topic, style, and complexity patterns.</p>
+                    <h4>Advanced NLP Analysis</h4>
+                    <p>Uses tokenization, lemmatization, and Named Entity Recognition (NER) to extract key concepts, keywords, and terminology from your questions.</p>
                 </div>
             </div>
             <div class="info-item">
                 <div class="info-icon">🤖</div>
                 <div class="info-content">
-                    <h4>Generate New Content</h4>
-                    <p>Using Gemini Flash 2.5, creates new questions that match your specifications and engineering level.</p>
+                    <h4>AI Generation with Context</h4>
+                    <p>Gemini Flash 2.5 generates new questions using extracted concepts, ensuring contextually relevant and diverse question sets.</p>
+                </div>
+            </div>
+            <div class="info-item">
+                <div class="info-icon">🔍</div>
+                <div class="info-content">
+                    <h4>Semantic Filtering</h4>
+                    <p>Sentence Transformers filter out duplicate or overly similar questions, ensuring diversity in your question bank.</p>
                 </div>
             </div>
             <div class="info-item">
                 <div class="info-icon">✅</div>
                 <div class="info-content">
-                    <h4>Auto-Save to Folder</h4>
-                    <p>Generated questions are automatically saved to the same topic folder with proper formatting.</p>
+                    <h4>Auto-Save & Export</h4>
+                    <p>Generated questions are automatically saved to the same topic folder. Export to CSV for external use or backup.</p>
                 </div>
             </div>
         </div>
@@ -125,18 +220,108 @@
 </div>
 
 <script>
-document.getElementById('generateBtn').addEventListener('click', function() {
-    const btn = this;
-    const originalText = btn.innerHTML;
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('generatorForm');
+    const btn = document.getElementById('generateBtn');
     
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
-    btn.disabled = true;
+    if (!form || !btn) {
+        console.error('Form or button not found');
+        return;
+    }
     
-    // Re-enable after 10 seconds as fallback
-    setTimeout(() => {
-        btn.innerHTML = originalText;
-        btn.disabled = false;
-    }, 10000);
+    // Handle form submission
+    form.addEventListener('submit', function(e) {
+        // Validate form before submission
+        const topic = document.getElementById('topic').value;
+        const numQuestions = document.getElementById('num_questions').value;
+        
+        if (!topic || topic === '') {
+            e.preventDefault();
+            alert('Please select a topic/folder first!');
+            return false;
+        }
+        
+        if (!numQuestions || numQuestions < 1 || numQuestions > 20) {
+            e.preventDefault();
+            alert('Please enter a valid number of questions (1-20)!');
+            return false;
+        }
+        
+        // Show loading state
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating Questions... Please wait...';
+        
+        // Re-enable button after 60 seconds as a safety measure (in case of hanging)
+        setTimeout(function() {
+            if (btn.disabled) {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-magic"></i> Generate Questions';
+                console.warn('Form submission timeout - button re-enabled');
+            }
+        }, 60000); // 60 seconds timeout
+        
+        // Allow form to submit normally
+        return true;
+    });
+    
+    // Also handle button click (in case form doesn't submit)
+    btn.addEventListener('click', function(e) {
+        // Don't prevent default - let form submit
+        const topic = document.getElementById('topic').value;
+        if (!topic || topic === '') {
+            e.preventDefault();
+            alert('Please select a topic/folder first!');
+            return false;
+        }
+        
+        // Show loading state
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating Questions... Please wait...';
+    });
+    
+    // Handle similarity threshold slider
+    const thresholdSlider = document.getElementById('similarity_threshold');
+    const thresholdValue = document.getElementById('thresholdValue');
+    if (thresholdSlider && thresholdValue) {
+        thresholdSlider.addEventListener('input', function() {
+            thresholdValue.textContent = parseFloat(this.value).toFixed(2);
+        });
+    }
+    
+    // Handle question type description
+    const typeSelect = document.getElementById('question_type');
+    const typeDesc = document.getElementById('typeDescription');
+    const typeDescriptions = {
+        'mcq': 'Standard 4-option MCQ with one correct answer.',
+        'true_false': 'Statements that are either True or False.',
+        'fill_blank': 'Questions with a blank (___) that students fill in.',
+        'match': 'Sets of items to match (left column → right column).',
+        'short_answer': 'Questions requiring 1-3 sentence answers (AI-graded).'
+    };
+    if (typeSelect && typeDesc) {
+        typeSelect.addEventListener('change', function() {
+            typeDesc.textContent = typeDescriptions[this.value] || '';
+        });
+    }
+    
+    // Handle export topic button
+    const exportTopicSelect = document.getElementById('export_topic');
+    const exportTopicBtn = document.getElementById('exportTopicBtn');
+    
+    if (exportTopicSelect && exportTopicBtn) {
+        exportTopicSelect.addEventListener('change', function() {
+            exportTopicBtn.disabled = !this.value;
+        });
+        
+        exportTopicBtn.addEventListener('click', function() {
+            const topic = exportTopicSelect.value;
+            if (topic) {
+                // URL encode the topic for the route
+                const encodedTopic = encodeURIComponent(topic);
+                window.location.href = `/teacher/dynamic_generator/export/${encodedTopic}`;
+            }
+        });
+    }
 });
 </script>
 {% endblock %}

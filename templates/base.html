@@ -13,15 +13,15 @@
     <nav class="navbar">
         <div class="container">
             <div class="nav-brand">
-                <h2>🎯 Dynamic Question Generator</h2>
+                <h2 title="Dynamic Question Generator">🎯</h2>
             </div>
             <div class="nav-menu">
                 {% if session.username %}
                     <span class="nav-user">Welcome, {{ session.username }}</span>
-                    <a href="{{ url_for('logout') }}" class="btn-logout">Logout</a>
+                    <a href="{{ url_for('auth.logout') }}" class="btn-logout">Logout</a>
                 {% else %}
-                    <a class="btn-logout" href="{{ url_for('login') }}">Login</a>
-                    <a class="btn-logout" href="{{ url_for('register') }}">Register</a>
+                    <a class="btn-logout" href="{{ url_for('auth.login') }}">Login</a>
+                    <a class="btn-logout" href="{{ url_for('auth.register') }}">Register</a>
                 {% endif %}
                 <button class="theme-toggle" id="themeToggle" title="Toggle Theme">
                     <span class="theme-icon">🌙</span>
@@ -49,20 +49,22 @@
             <div class="sidebar-section">
                 <div class="sidebar-title">Navigation</div>
                 {% if session.role == 'teacher' %}
-                <a class="nav-link" href="{{ url_for('teacher_dashboard') }}">🏠 Dashboard</a>
-                <a class="nav-link" href="{{ url_for('upload_questions') }}">📤 Upload Questions</a>
-                <a class="nav-link" href="{{ url_for('create_test') }}">📝 Create Test</a>
-                <a class="nav-link" href="{{ url_for('teacher_assignments') }}">📌 Assignments</a>
-                <a class="nav-link" href="{{ url_for('dynamic_generator') }}">🧠 Dynamic Generator</a>
-                <a class="nav-link" href="{{ url_for('teacher_monitor') }}">📡 Monitor Tests</a>
-                <a class="nav-link" href="{{ url_for('teacher_students') }}">👥 Students</a>
-                <a class="nav-link" href="{{ url_for('view_results') }}">📊 Results</a>
+                <a class="nav-link {% if request.endpoint == 'teacher.teacher_dashboard' %}active{% endif %}" href="{{ url_for('teacher.teacher_dashboard') }}">🏠 Dashboard</a>
+                <a class="nav-link {% if request.endpoint == 'teacher.upload_questions' %}active{% endif %}" href="{{ url_for('teacher.upload_questions') }}">📤 Upload Questions</a>
+                <a class="nav-link {% if request.endpoint == 'teacher.create_test' %}active{% endif %}" href="{{ url_for('teacher.create_test') }}">📝 Create Test</a>
+                <a class="nav-link {% if request.endpoint == 'teacher.teacher_assignments' or request.endpoint == 'teacher.assign_test' %}active{% endif %}" href="{{ url_for('teacher.teacher_assignments') }}">📌 Assignments</a>
+                <a class="nav-link {% if request.endpoint == 'teacher.dynamic_generator' %}active{% endif %}" href="{{ url_for('teacher.dynamic_generator') }}">🧠 Dynamic Generator</a>
+                <a class="nav-link {% if request.endpoint == 'teacher.teacher_monitor' %}active{% endif %}" href="{{ url_for('teacher.teacher_monitor') }}">📡 Monitor Tests</a>
+                <a class="nav-link {% if request.endpoint == 'teacher.teacher_students' %}active{% endif %}" href="{{ url_for('teacher.teacher_students') }}">👥 Students</a>
+                <a class="nav-link {% if request.endpoint == 'teacher.view_results' %}active{% endif %}" href="{{ url_for('teacher.view_results') }}">📊 Results</a>
+                <a class="nav-link {% if request.endpoint == 'teacher.create_question_paper' %}active{% endif %}" href="{{ url_for('teacher.create_question_paper') }}">📄 Question Paper</a>
                 {% elif session.role == 'student' %}
-                <a class="nav-link" href="{{ url_for('student_dashboard') }}">🏠 Dashboard</a>
-                <a class="nav-link" href="{{ url_for('student_assignments') }}">📝 Assignments</a>
-                <a class="nav-link" href="{{ url_for('student_ai_assistant') }}">🤝 AI Assistant</a>
-                <a class="nav-link" href="{{ url_for('student_ai_chat') }}">💬 AI Chat</a>
-                <a class="nav-link" href="{{ url_for('student_revision') }}">🧠 Revision</a>
+                <a class="nav-link {% if request.endpoint == 'student.student_dashboard' or request.endpoint == 'student.view_result' %}active{% endif %}" href="{{ url_for('student.student_dashboard') }}">🏠 Dashboard</a>
+                <a class="nav-link {% if request.endpoint == 'student.student_assignments' or request.endpoint == 'student.take_test' %}active{% endif %}" href="{{ url_for('student.student_assignments') }}">📝 Assignments</a>
+                <a class="nav-link {% if request.endpoint == 'student.student_profile' %}active{% endif %}" href="{{ url_for('student.student_profile') }}">👤 Profile</a>
+                <a class="nav-link {% if request.endpoint == 'student.student_ai_assistant' %}active{% endif %}" href="{{ url_for('student.student_ai_assistant') }}">🤝 AI Assistant</a>
+                <a class="nav-link {% if request.endpoint == 'student.student_ai_chat' %}active{% endif %}" href="{{ url_for('student.student_ai_chat') }}">💬 AI Chat</a>
+                <a class="nav-link {% if request.endpoint == 'student.student_revision' %}active{% endif %}" href="{{ url_for('student.student_revision') }}">🧠 Revision</a>
                 {% endif %}
             </div>
         </aside>
@@ -78,4 +80,3 @@
     {% block scripts %}{% endblock %}
 </body>
 </html>
-

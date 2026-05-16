@@ -5,17 +5,25 @@
 {% block content %}
 <div class="results-container">
     <div class="results-header glass-card">
-        <a href="{{ url_for('student_dashboard') }}" class="btn-back">← Back to Dashboard</a>
+        <a href="{{ url_for('student.student_dashboard') }}" class="btn-back">← Back to Dashboard</a>
         <h1>📊 Test Results</h1>
         <div class="result-summary">
             <div class="score-circle-large">
-                <strong>{{ "%.1f"|format(result.percentage) }}%</strong>
+                <strong>{{ "%.2f"|format(result.percentage) }}%</strong>
                 <span>Score</span>
             </div>
             <div class="result-stats">
                 <p><strong>Score:</strong> {{ result.score }}/{{ result.total_questions }}</p>
-                <p><strong>Time Taken:</strong> {{ result.time_taken }}s</p>
+                <p><strong>Time Taken:</strong> {{ result.time_taken or 'N/A' }}s</p>
                 <p><strong>Completed:</strong> {{ result.completed_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                {% set ts_count = result.get('tab_switch_count', 0) or 0 %}
+                {% if ts_count > 0 %}
+                <p class="tab-switch-result" style="color:#ef4444; font-weight:700;">
+                    ⚠️ <strong>Tab Switches:</strong> {{ ts_count }}
+                </p>
+                {% else %}
+                <p style="color:#22c55e;">✅ <strong>No tab switches detected</strong></p>
+                {% endif %}
             </div>
         </div>
     </div>
@@ -24,37 +32,107 @@
         <h2>📝 Detailed Answers</h2>
         <div class="answers-list">
             {% for answer in answers %}
+            {% set q = answer.question %}
+            {% set qtype = q.question_type if q else 'mcq' %}
             <div class="answer-item {% if answer.is_correct %}correct{% else %}incorrect{% endif %}">
                 <div class="answer-header">
                     <h3>Question {{ loop.index }}</h3>
-                    <span class="status-badge {% if answer.is_correct %}correct-badge{% else %}incorrect-badge{% endif %}">
-                        {% if answer.is_correct %}✓ Correct{% else %}✗ Incorrect{% endif %}
-                    </span>
+                    <div style="display:flex; gap:6px; align-items:center;">
+                        <span class="badge bg-{{ 'primary' if qtype == 'mcq' else 'success' if qtype == 'true_false' else 'warning text-dark' if qtype == 'fill_blank' else 'info' if qtype == 'match' else 'secondary' }}" style="font-size:10px;">
+                            {{ 'MCQ' if qtype == 'mcq' else 'T/F' if qtype == 'true_false' else 'Fill' if qtype == 'fill_blank' else 'Match' if qtype == 'match' else 'Short' }}
+                        </span>
+                        <span class="status-badge {% if answer.is_correct %}correct-badge{% else %}incorrect-badge{% endif %}">
+                            {% if answer.is_correct %}✓ Correct{% else %}✗ Incorrect{% endif %}
+                        </span>
+                    </div>
                 </div>
-                <p class="question-text">{{ answer.question.question_text }}</p>
-                <div class="answer-options">
-                    <p class="option {% if answer.question.correct_answer == 'A' %}correct-option{% endif %}">
-                        A: {{ answer.question.option_a }}
-                        {% if answer.question.correct_answer == 'A' %}<span class="correct-mark">✓</span>{% endif %}
-                    </p>
-                    <p class="option {% if answer.question.correct_answer == 'B' %}correct-option{% endif %}">
-                        B: {{ answer.question.option_b }}
-                        {% if answer.question.correct_answer == 'B' %}<span class="correct-mark">✓</span>{% endif %}
-                    </p>
-                    <p class="option {% if answer.question.correct_answer == 'C' %}correct-option{% endif %}">
-                        C: {{ answer.question.option_c }}
-                        {% if answer.question.correct_answer == 'C' %}<span class="correct-mark">✓</span>{% endif %}
-                    </p>
-                    <p class="option {% if answer.question.correct_answer == 'D' %}correct-option{% endif %}">
-                        D: {{ answer.question.option_d }}
-                        {% if answer.question.correct_answer == 'D' %}<span class="correct-mark">✓</span>{% endif %}
-                    </p>
-                </div>
-                <p class="student-answer">Your Answer: <strong>{{ answer.student_answer or 'Not answered' }}</strong></p>
+                <p class="question-text">{{ q.question_text if q else 'Question not found' }}</p>
+                
+                {% if q %}
+                    {% if qtype == 'mcq' %}
+                    <!-- MCQ Answer Review -->
+                    <div class="answer-options">
+                        {% for letter in ['A', 'B', 'C', 'D'] %}
+                        {% set opt_key = 'option_' ~ letter|lower %}
+                        <p class="option {% if q.correct_answer == letter %}correct-option{% endif %}">
+                            {{ letter }}: {{ q[opt_key] }}
+                            {% if q.correct_answer == letter %}<span class="correct-mark">✓</span>{% endif %}
+                        </p>
+                        {% endfor %}
+                    </div>
+                    <p class="student-answer">Your Answer: <strong>{{ answer.student_answer or 'Not answered' }}</strong></p>
+
+                    {% elif qtype == 'true_false' %}
+                    <!-- True/False Answer Review -->
+                    <div class="answer-options">
+                        <p class="option {% if q.correct_answer == 'T' %}correct-option{% endif %}">
+                            ✓ True {% if q.correct_answer == 'T' %}<span class="correct-mark">✓</span>{% endif %}
+                        </p>
+                        <p class="option {% if q.correct_answer == 'F' %}correct-option{% endif %}">
+                            ✗ False {% if q.correct_answer == 'F' %}<span class="correct-mark">✓</span>{% endif %}
+                        </p>
+                    </div>
+                    <p class="student-answer">Your Answer: <strong>{{ 'True' if answer.student_answer == 'T' else 'False' if answer.student_answer == 'F' else 'Not answered' }}</strong></p>
+
+                    {% elif qtype == 'fill_blank' %}
+                    <!-- Fill Blank Answer Review -->
+                    <div class="answer-options">
+                        <p class="option correct-option">Correct Answer: <strong>{{ q.blank_answer }}</strong> <span class="correct-mark">✓</span></p>
+                    </div>
+                    <p class="student-answer">Your Answer: <strong>{{ answer.student_answer or 'Not answered' }}</strong></p>
+
+                    {% elif qtype == 'match' %}
+                    <!-- Match Answer Review -->
+                    <div class="match-review">
+                        {% set correct_pairs = q.match_correct_pairs or {} %}
+                        {% set student_pairs = answer.get('match_answer', {}) or {} %}
+                        <table class="match-review-table" style="width:100%; border-collapse:collapse; margin:10px 0;">
+                            <thead>
+                                <tr>
+                                    <th style="padding:8px; text-align:left; border-bottom:1px solid rgba(255,255,255,0.15);">Left Item</th>
+                                    <th style="padding:8px; text-align:left; border-bottom:1px solid rgba(255,255,255,0.15);">Your Match</th>
+                                    <th style="padding:8px; text-align:left; border-bottom:1px solid rgba(255,255,255,0.15);">Correct Match</th>
+                                    <th style="padding:8px; text-align:center; border-bottom:1px solid rgba(255,255,255,0.15);">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in q.match_left_items or [] %}
+                                {% set student_val = student_pairs.get(item, '') %}
+                                {% set correct_val = correct_pairs.get(item, '') %}
+                                {% set is_pair_correct = student_val == correct_val %}
+                                <tr style="background:{% if is_pair_correct %}rgba(34,197,94,0.08){% else %}rgba(239,68,68,0.08){% endif %};">
+                                    <td style="padding:8px;">{{ item }}</td>
+                                    <td style="padding:8px;"><strong>{{ student_val or '—' }}</strong></td>
+                                    <td style="padding:8px; color:#22c55e;">{{ correct_val }}</td>
+                                    <td style="padding:8px; text-align:center;">{{ '✓' if is_pair_correct else '✗' }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {% elif qtype == 'short_answer' %}
+                    <!-- Short Answer Review -->
+                    <div class="answer-options">
+                        <p class="option"><strong>Your Answer:</strong> {{ answer.student_answer or 'Not answered' }}</p>
+                        <p class="option correct-option"><strong>Model Answer:</strong> {{ q.short_answer_text }} <span class="correct-mark">✓</span></p>
+                    </div>
+                    {% if answer.get('similarity_score') is not none %}
+                    <div class="similarity-bar" style="margin-top:8px;">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                            <small>Semantic Similarity</small>
+                            <small><strong>{{ "%.0f"|format((answer.similarity_score or 0) * 100) }}%</strong></small>
+                        </div>
+                        <div style="height:8px; border-radius:4px; background:rgba(255,255,255,0.1); overflow:hidden;">
+                            <div style="height:100%; width:{{ (answer.similarity_score or 0) * 100 }}%; border-radius:4px; background:{% if answer.similarity_score >= 0.75 %}#22c55e{% elif answer.similarity_score >= 0.5 %}#eab308{% else %}#ef4444{% endif %}; transition:width 0.5s ease;"></div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% endif %}
+                {% endif %}
             </div>
             {% endfor %}
         </div>
     </div>
 </div>
 {% endblock %}
-

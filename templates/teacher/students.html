@@ -5,7 +5,7 @@
 {% block content %}
 <div class="dashboard-container animate-fade-in">
     <div class="page-header mb-3">
-        <a href="{{ url_for('teacher_dashboard') }}" class="btn-back">← Back to Dashboard</a>
+        <a href="{{ url_for('teacher.teacher_dashboard') }}" class="btn-back">← Back to Dashboard</a>
         <h1 class="h2 mb-1">👥 Students</h1>
         <p class="text-muted">All registered students. Total: <strong>{{ total }}</strong></p>
     </div>
@@ -36,9 +36,23 @@
                 </thead>
                 <tbody>
                     {% for s in students %}
-                    <tr>
+                    <tr class="student-row" style="cursor: pointer;" onclick="window.location.href='{{ url_for('teacher.teacher_view_student', student_id=s.id) }}'">
                         <td>{{ loop.index }}</td>
-                        <td>{{ s.username }}</td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                {% if s.profile_image %}
+                                <img src="{{ s.profile_image }}" alt="Profile" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary);">
+                                {% else %}
+                                <div style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, rgba(56,189,248,0.2) 0%, rgba(96,165,250,0.2) 100%); display: flex; align-items: center; justify-content: center; border: 2px solid var(--primary);">
+                                    <span>👤</span>
+                                </div>
+                                {% endif %}
+                                <div>
+                                    <div style="font-weight: 600;">{{ s.full_name or s.username }}</div>
+                                    {% if s.full_name %}<div style="font-size: 12px; color: var(--muted);">{{ s.username }}</div>{% endif %}
+                                </div>
+                            </div>
+                        </td>
                         <td>{{ s.email }}</td>
                         <td>{{ s.created_at.strftime('%b %d, %Y') if s.created_at else '-' }}</td>
                     </tr>
